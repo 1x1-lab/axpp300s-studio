@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "uplot/dist/uPlot.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+}
+
+html:not(.dark) {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 统一修复 Windows 下中文 + SVG 图标在按钮中垂直偏心问题 */
+button {
+  line-height: 1 !important;
+}
+
+button > svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+button > span {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  transform: translateY(-0.5px);
+}
+
+button[role="switch"] > span,
+button > span.rounded-full {
+  transform: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hairline aerospace scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.55);
+}
+
+/* uPlot SpaceX telemetry styling */
+.uplot {
+  font-family: "JetBrains Mono", "Consolas", monospace !important;
+}
+
+.uplot .u-legend {
+  font-size: 11px;
+  height: 24px;
+  line-height: 24px;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.uplot .u-select {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-left: 1px solid rgba(59, 130, 246, 0.75);
+  border-right: 1px solid rgba(59, 130, 246, 0.75);
+}
