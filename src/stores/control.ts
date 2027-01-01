@@ -242,7 +242,6 @@ export const useControlStore = defineStore("control", () => {
     try {
       await tauriApi.setOutput(on);
       audioAlert.playTick();
-      notify(on ? "输出已打开 (ON)" : "输出已关闭 (OFF)", "ok");
     } catch (e) {
       notify(String(e), "error");
     } finally {

@@ -132,7 +132,7 @@ async function nudgeSetpoint(kind: "v" | "i", delta: number) {
           精准参数设定
         </h3>
         <HelpTip
-          text="电压范围 0~30.00V，电流范围 0~10.10A。输入后按 Enter 或点「下发」生效防误触。VSET/ISET/OVP/OCP/DELAY/REV 需电源处于「数字或曲线界面」，OPP/OTP/输出开关全界面有效。"
+          text="电压范围 0~30.00V，电流范围 0~10.10A。输入后按 Enter 或点「应用」生效防误触。VSET/ISET/OVP/OCP/DELAY/REV 需电源处于「数字或曲线界面」，OPP/OTP/输出开关全界面有效。"
         />
       </div>
       <span class="font-mono-num text-[10px] tracking-wider text-zinc-400 uppercase">

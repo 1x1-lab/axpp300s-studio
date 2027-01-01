@@ -16,6 +16,7 @@ type GuardKey = "ovp" | "ocp" | "opp" | "otp" | "delay" | "rev";
 interface GuardField {
   key: GuardKey;
   label: string;
+  unit: string;
   title: string;
   min: number;
   max: number;
@@ -32,32 +33,46 @@ const draft = reactive<Record<GuardKey, string>>({
   rev: "0",
 });
 
+const dirty = reactive<Record<GuardKey, boolean>>({
+  ovp: false,
+  ocp: false,
+  opp: false,
+  otp: false,
+  delay: false,
+  rev: false,
+});
+
 watch(
   () => ctrl.shadow,
   (s) => {
-    if (s.ovp_mv !== null) draft.ovp = (s.ovp_mv / 1000).toFixed(2);
-    if (s.ocp_ma !== null) draft.ocp = (s.ocp_ma / 1000).toFixed(2);
-    if (s.opp_watts !== null) draft.opp = String(s.opp_watts);
-    if (s.otp_c !== null) draft.otp = String(s.otp_c);
-    if (s.delay_s !== null) draft.delay = String(s.delay_s);
-    if (s.rev_s !== null) draft.rev = String(s.rev_s);
+    if (!dirty.ovp && s.ovp_mv !== null) draft.ovp = (s.ovp_mv / 1000).toFixed(2);
+    if (!dirty.ocp && s.ocp_ma !== null) draft.ocp = (s.ocp_ma / 1000).toFixed(2);
+    if (!dirty.opp && s.opp_watts !== null) draft.opp = String(s.opp_watts);
+    if (!dirty.otp && s.otp_c !== null) draft.otp = String(s.otp_c);
+    if (!dirty.delay && s.delay_s !== null) draft.delay = String(s.delay_s);
+    if (!dirty.rev && s.rev_s !== null) draft.rev = String(s.rev_s);
   },
   { deep: true, immediate: true }
 );
 
 const GUARD_FIELDS: GuardField[] = [
-  { key: "ovp", label: "OVP", title: "过压保护 OVP (V)", min: 0, max: 30.5, decimals: 2, apply: (v) => ctrl.setOvpV(v) },
-  { key: "ocp", label: "OCP", title: "过流保护 OCP (A)", min: 0, max: 10.5, decimals: 2, apply: (v) => ctrl.setOcpA(v) },
-  { key: "opp", label: "OPP", title: "过功率保护 OPP (W)", min: 10, max: 310, decimals: 0, apply: (v) => ctrl.setOppW(v) },
-  { key: "otp", label: "OTP", title: "过温保护 OTP (℃)", min: 60, max: 100, decimals: 0, apply: (v) => ctrl.setOtpC(v) },
-  { key: "delay", label: "DELAY", title: "延时输出 DELAY (s)", min: 0, max: 9999, decimals: 0, apply: (v) => ctrl.setDelayS(v) },
-  { key: "rev", label: "REV", title: "翻转周期 REV (s)", min: 0, max: 9999, decimals: 0, apply: (v) => ctrl.setRevS(v) },
+  { key: "ovp", label: "OVP", unit: "V", title: "过压保护 OVP (V)", min: 0, max: 30.5, decimals: 2, apply: (v) => ctrl.setOvpV(v) },
+  { key: "ocp", label: "OCP", unit: "A", title: "过流保护 OCP (A)", min: 0, max: 10.5, decimals: 2, apply: (v) => ctrl.setOcpA(v) },
+  { key: "opp", label: "OPP", unit: "W", title: "过功率保护 OPP (W)", min: 10, max: 310, decimals: 0, apply: (v) => ctrl.setOppW(v) },
+  { key: "otp", label: "OTP", unit: "℃", title: "过温保护 OTP (℃)", min: 60, max: 100, decimals: 0, apply: (v) => ctrl.setOtpC(v) },
+  { key: "delay", label: "DELAY", unit: "s", title: "延时输出 DELAY (s)", min: 0, max: 9999, decimals: 0, apply: (v) => ctrl.setDelayS(v) },
+  { key: "rev", label: "REV", unit: "s", title: "翻转周期 REV (s)", min: 0, max: 9999, decimals: 0, apply: (v) => ctrl.setRevS(v) },
 ];
 
-function submitField(f: GuardField) {
+async function submitField(f: GuardField) {
   const formatted = formatFinalString(draft[f.key], f.min, f.max, f.decimals);
   draft[f.key] = formatted;
-  void f.apply(Number(formatted));
+  try {
+    await f.apply(Number(formatted));
+    dirty[f.key] = false;
+  } catch {
+    // 错误已提示
+  }
 }
 </script>
 
@@ -91,25 +106,40 @@ function submitField(f: GuardField) {
           <div
             v-for="f in GUARD_FIELDS"
             :key="f.key"
-            class="flex items-center justify-between gap-1"
+            class="flex min-w-0 items-center justify-between gap-1"
           >
-            <label class="font-mono-num text-[10.5px] text-zinc-500">{{ f.label }}</label>
-            <div class="flex items-center gap-1">
+            <label class="shrink-0 font-mono-num text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+              {{ f.label }}
+            </label>
+            <div class="inline-flex h-6 shrink-0 items-stretch">
               <UiNumberInput
                 :model-value="draft[f.key]"
                 :min="f.min"
                 :max="f.max"
                 :decimals="f.decimals"
+                :unit="f.unit"
                 size="xs"
-                width-class="w-[56px]"
+                bold
+                :width-class="
+                  dirty[f.key]
+                    ? 'w-[66px] rounded-none rounded-l border-r-0 border-blue-600 pl-1 focus:border-blue-600 dark:border-sky-400 dark:focus:border-sky-400'
+                    : 'w-[66px] rounded-none rounded-l border-r-0 pl-1'
+                "
                 :title="f.title"
                 @update:model-value="(v) => (draft[f.key] = String(v))"
+                @dirty="dirty[f.key] = true"
                 @enter="conn.status.connected && submitField(f)"
               />
               <button
                 type="button"
                 :disabled="!conn.status.connected"
-                class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 enabled:hover:border-zinc-900 enabled:hover:bg-zinc-900 enabled:hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#283040] dark:enabled:hover:text-white"
+                :title="`设定 ${f.title} (Enter)`"
+                class="inline-flex h-6 shrink-0 items-center justify-center rounded-r border px-2 text-[10.5px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+                :class="
+                  dirty[f.key]
+                    ? 'border-blue-600 bg-blue-600 text-white enabled:hover:border-blue-700 enabled:hover:bg-blue-700 dark:border-sky-400 dark:bg-sky-400 dark:text-zinc-950 dark:enabled:hover:border-sky-300 dark:enabled:hover:bg-sky-300'
+                    : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:border-zinc-700 enabled:hover:bg-zinc-700 dark:border-zinc-200 dark:bg-zinc-200 dark:text-zinc-950 dark:enabled:hover:border-white dark:enabled:hover:bg-white'
+                "
                 @click="submitField(f)"
               >
                 <span>设</span>

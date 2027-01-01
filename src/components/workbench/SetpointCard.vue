@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Lock, Send } from "lucide-vue-next";
+import { Lock } from "lucide-vue-next";
 import { computed } from "vue";
-import { UiButton, UiNumberInput } from "../ui";
+import { UiNumberInput } from "../ui";
 
 const props = defineProps<{
   label: string;
@@ -61,7 +61,7 @@ const numericVal = computed(() => {
         </span>
       </div>
 
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="inline-flex h-7 shrink-0 items-stretch">
         <UiNumberInput
           :model-value="props.modelValue"
           :min="0"
@@ -69,23 +69,30 @@ const numericVal = computed(() => {
           :decimals="2"
           :unit="props.unit"
           bold
-          width-class="w-[76px] text-[13px]"
+          :width-class="
+            props.dirty
+              ? 'w-[74px] rounded-none rounded-l-md border-r-0 border-blue-600 text-[13px] focus:border-blue-600 dark:border-sky-400 dark:focus:border-sky-400'
+              : 'w-[74px] rounded-none rounded-l-md border-r-0 text-[13px]'
+          "
           :title="`设定${props.label}范围 0.00 ~ ${props.maxAllowed.toFixed(2)} ${props.unit}`"
           @update:model-value="(v) => emit('update:modelValue', String(v))"
           @dirty="emit('dirty')"
           @enter="emit('submit')"
         />
-        <UiButton
-          variant="primary"
-          size="sm"
-          pressable
+        <button
+          type="button"
           :disabled="!props.connected"
-          class="px-2 font-medium"
+          :title="`应用${props.label}设定值 (Enter)`"
+          class="inline-flex h-7 shrink-0 items-center justify-center rounded-r-md border px-2.5 text-[11px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-35"
+          :class="
+            props.dirty
+              ? 'border-blue-600 bg-blue-600 text-white enabled:hover:border-blue-700 enabled:hover:bg-blue-700 dark:border-sky-400 dark:bg-sky-400 dark:text-zinc-950 dark:enabled:hover:border-sky-300 dark:enabled:hover:bg-sky-300'
+              : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:border-zinc-700 enabled:hover:bg-zinc-700 dark:border-zinc-200 dark:bg-zinc-200 dark:text-zinc-950 dark:enabled:hover:border-white dark:enabled:hover:bg-white'
+          "
           @click="emit('submit')"
         >
-          <Send class="h-3 w-3 shrink-0" />
-          <span>下发</span>
-        </UiButton>
+          <span>应用</span>
+        </button>
       </div>
     </div>
 
