@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   ChevronDown,
-  ChevronUp,
   Lock,
   Send,
   Shield,
@@ -412,10 +411,10 @@ async function nudgeI(delta: number) {
       </div>
     </div>
 
-    <!-- 硬件保护与定时（折叠区） -->
+    <!-- 硬件保护与定时（平滑手风琴折叠区） -->
     <div class="overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
       <button
-        class="flex h-8 w-full items-center justify-between px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
+        class="flex h-8 w-full items-center justify-between px-2.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
         @click="showAdvanced = !showAdvanced"
       >
         <span class="flex items-center gap-1.5">
@@ -427,14 +426,17 @@ async function nudgeI(delta: number) {
             />
           </span>
         </span>
-        <ChevronUp v-if="showAdvanced" class="h-3.5 w-3.5 text-zinc-400" />
-        <ChevronDown v-else class="h-3.5 w-3.5 text-zinc-400" />
+        <ChevronDown
+          class="h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          :class="{ 'rotate-180': showAdvanced }"
+        />
       </button>
 
-      <div
-        v-if="showAdvanced"
-        class="grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-zinc-200 p-2 text-xs dark:border-zinc-800"
-      >
+      <div class="collapse-wrap" :class="{ 'is-open': showAdvanced }">
+        <div class="collapse-inner">
+          <div
+            class="grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-zinc-200 p-2 text-xs dark:border-zinc-800"
+          >
         <div class="flex items-center justify-between gap-1">
           <label class="font-mono-num text-[10.5px] text-zinc-500">OVP</label>
           <div class="flex items-center gap-1">
@@ -582,6 +584,8 @@ async function nudgeI(delta: number) {
             >
               <span>设</span>
             </button>
+          </div>
+        </div>
           </div>
         </div>
       </div>

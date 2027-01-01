@@ -162,8 +162,10 @@ async function handleConnectToggle() {
         :class="tel.muted ? 'text-zinc-400 dark:text-zinc-500 dark:hover:text-zinc-200' : 'text-zinc-800 dark:text-zinc-200 dark:hover:text-white'"
         @click="tel.toggleMute()"
       >
-        <VolumeX v-if="tel.muted" class="h-3.5 w-3.5" />
-        <Volume2 v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <VolumeX v-if="tel.muted" key="muted" class="h-3.5 w-3.5" />
+          <Volume2 v-else key="unmuted" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
 
       <button
@@ -228,9 +230,11 @@ async function handleConnectToggle() {
         class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white"
         @click="emit('cycle-theme')"
       >
-        <Monitor v-if="props.themeMode === 'system'" class="h-3.5 w-3.5" />
-        <Sun v-else-if="props.themeMode === 'light'" class="h-3.5 w-3.5" />
-        <Moon v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <Monitor v-if="props.themeMode === 'system'" key="system" class="h-3.5 w-3.5" />
+          <Sun v-else-if="props.themeMode === 'light'" key="light" class="h-3.5 w-3.5" />
+          <Moon v-else key="dark" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
 
       <button
@@ -243,8 +247,10 @@ async function handleConnectToggle() {
         "
         @click="emit('toggle-fullscreen')"
       >
-        <Minimize2 v-if="props.isFullscreen" class="h-3.5 w-3.5" />
-        <Maximize2 v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <Minimize2 v-if="props.isFullscreen" key="fs-on" class="h-3.5 w-3.5" />
+          <Maximize2 v-else key="fs-off" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
     </div>
   </header>

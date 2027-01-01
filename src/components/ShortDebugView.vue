@@ -221,8 +221,9 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
       </div>
     </div>
 
-    <!-- Tab A: 手动阶梯加流 -->
-    <div v-if="modeTab === 'step'" class="space-y-2">
+    <!-- Tab A/B/C: 手动阶梯 / 脉冲烧机 / 自动安全缓升 -->
+    <Transition name="panel-fade" mode="out-in">
+    <div v-if="modeTab === 'step'" key="step" class="space-y-2">
       <div class="grid grid-cols-4 gap-1.5">
         <button
           v-for="a in stepCurrents"
@@ -276,7 +277,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     </div>
 
     <!-- Tab B: 脉冲烧机 -->
-    <div v-if="modeTab === 'pulse'" class="space-y-2">
+    <div v-else-if="modeTab === 'pulse'" key="pulse" class="space-y-2">
       <div
         class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
@@ -393,7 +394,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     </div>
 
     <!-- Tab C: 自动安全缓升 -->
-    <div v-if="modeTab === 'ramp'" class="space-y-2">
+    <div v-else key="ramp" class="space-y-2">
       <div
         class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
@@ -520,5 +521,6 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>

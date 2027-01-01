@@ -116,3 +116,154 @@ button > span.no-nudge {
 .dark .uplot .u-cursor-y {
   border-color: rgba(161, 161, 170, 0.35) !important;
 }
+
+/* ==================== SpaceX 精密阻尼动效系统 ==================== */
+:root {
+  --ease-mission: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-modal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. 主页签视图切换（工作台 / 本机预设 / 设置） */
+.view-fade-enter-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.view-fade-leave-active {
+  transition: opacity 0.1s ease-in, transform 0.1s ease-in;
+}
+.view-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 2. 左侧控制栏内容切换（主控 <-> 短路，右侧波形纹丝不动） */
+.rail-swap-enter-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.rail-swap-leave-active {
+  transition: opacity 0.09s ease-in, transform 0.09s ease-in;
+}
+.rail-swap-enter-from {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+.rail-swap-leave-to {
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+/* 3. 子面板 / 设置分组 / 抽屉内容切换 */
+.panel-fade-enter-active {
+  transition: opacity 0.16s var(--ease-mission), transform 0.18s var(--ease-mission);
+}
+.panel-fade-leave-active {
+  transition: opacity 0.09s ease-in, transform 0.09s ease-in;
+}
+.panel-fade-enter-from {
+  opacity: 0;
+  transform: translateY(5px);
+}
+.panel-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 4. 模态弹窗（遮罩淡入 + 对话框精密缩放上浮） */
+.modal-pop-enter-active {
+  transition: opacity 0.18s ease-out;
+}
+.modal-pop-leave-active {
+  transition: opacity 0.14s ease-in;
+}
+.modal-pop-enter-from,
+.modal-pop-leave-to {
+  opacity: 0;
+}
+.modal-pop-enter-active .modal-panel {
+  transition: transform 0.22s var(--ease-modal), opacity 0.18s ease-out;
+}
+.modal-pop-leave-active .modal-panel {
+  transition: transform 0.14s ease-in, opacity 0.12s ease-in;
+}
+.modal-pop-enter-from .modal-panel {
+  opacity: 0;
+  transform: translateY(8px) scale(0.975);
+}
+.modal-pop-leave-to .modal-panel {
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+}
+
+/* 5. 平滑手风琴折叠容器（CSS Grid 0fr <-> 1fr 真高度过渡） */
+.collapse-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.22s var(--ease-mission),
+    opacity 0.18s ease-out;
+}
+.collapse-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.collapse-wrap > .collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 6. 图标微动效（主题/静音/全屏切换） */
+.icon-pop-enter-active,
+.icon-pop-leave-active {
+  transition: opacity 0.14s var(--ease-mission), transform 0.16s var(--ease-mission);
+}
+.icon-pop-enter-from {
+  opacity: 0;
+  transform: scale(0.72) rotate(-18deg);
+}
+.icon-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.72) rotate(18deg);
+}
+
+/* 7. 列表项增删流畅补位 */
+.list-fade-enter-active,
+.list-fade-leave-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.list-fade-move {
+  transition: transform 0.22s var(--ease-mission);
+}
+.list-fade-enter-from {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+.list-fade-leave-to {
+  opacity: 0;
+  transform: translateX(10px) scale(0.98);
+}
+
+/* 尊重系统减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .view-fade-enter-active,
+  .view-fade-leave-active,
+  .rail-swap-enter-active,
+  .rail-swap-leave-active,
+  .panel-fade-enter-active,
+  .panel-fade-leave-active,
+  .modal-pop-enter-active,
+  .modal-pop-leave-active,
+  .modal-pop-enter-active .modal-panel,
+  .modal-pop-leave-active .modal-panel,
+  .collapse-wrap,
+  .icon-pop-enter-active,
+  .icon-pop-leave-active,
+  .list-fade-enter-active,
+  .list-fade-leave-active,
+  .list-fade-move {
+    transition-duration: 0.01ms !important;
+  }
+}

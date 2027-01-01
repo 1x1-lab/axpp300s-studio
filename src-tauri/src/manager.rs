@@ -14,7 +14,9 @@ use crate::protocol::{
     opp_watts_to_raw, otp_c_to_raw, AxCommand, RawTelemetry, RegulationMode, ACK_BYTE, FRAME_HEAD,
     FRAME_TAIL, TX_FRAME_LEN,
 };
-pub use crate::storage::{ConnectSyncSettings, SafetyGuardConfig, ThemeMode};
+pub use crate::storage::{
+    ChartDisplaySettings, ConnectSyncSettings, SafetyGuardConfig, ThemeMode,
+};
 use crate::storage::{
     load_config, save_config, save_csv_export, HwPresetGroup, LocalPreset, McpSettings,
     PersistedConfig, ShadowSettings,
@@ -156,6 +158,7 @@ pub struct AppSnapshot {
     pub injection: InjectionStatus,
     pub theme_mode: ThemeMode,
     pub connect_sync: ConnectSyncSettings,
+    pub chart_display: Option<ChartDisplaySettings>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -410,6 +413,20 @@ impl DeviceManager {
         Ok(cfg)
     }
 
+    pub fn update_chart_display(
+        &self,
+        cfg: ChartDisplaySettings,
+    ) -> Result<ChartDisplaySettings, String> {
+        let sanitized = cfg.sanitized();
+        {
+            let mut s = self.shared.lock().unwrap();
+            s.config.chart_display = Some(sanitized.clone());
+            save_config(&self.app, &s.config)?;
+        }
+        let _ = self.app.emit("chart-display-state", &sanitized);
+        Ok(sanitized)
+    }
+
     pub fn snapshot(&self) -> AppSnapshot {
         let s = self.shared.lock().unwrap();
         AppSnapshot {
@@ -421,6 +438,7 @@ impl DeviceManager {
             injection: s.injection.clone(),
             theme_mode: s.config.theme_mode,
             connect_sync: s.config.connect_sync.clone(),
+            chart_display: s.config.chart_display.clone().map(|c| c.sanitized()),
         }
     }
 

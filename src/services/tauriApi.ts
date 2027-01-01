@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import type {
   AlertEvent,
   AppSnapshot,
+  ChartDisplaySettings,
   ConnectionStatus,
   ConnectSyncSettings,
   HexLogEntry,
@@ -193,6 +194,11 @@ export const tauriApi = {
     return invoke<ConnectSyncSettings>("update_connect_sync", { config });
   },
 
+  updateChartDisplay: (config: ChartDisplaySettings): Promise<ChartDisplaySettings> => {
+    if (!isTauriEnv()) return Promise.resolve(config);
+    return invoke<ChartDisplaySettings>("update_chart_display", { config });
+  },
+
   saveAndSyncHwGuard: (patch: HwGuardPatch): Promise<ShadowOverrideResult> => {
     assertTauri();
     return invoke<ShadowOverrideResult>("save_and_sync_hw_guard", { patch });
@@ -335,5 +341,10 @@ export const tauriApi = {
   onConnectSyncState: (cb: (cfg: ConnectSyncSettings) => void): Promise<UnlistenFn> => {
     if (!isTauriEnv()) return Promise.resolve(() => {});
     return listen<ConnectSyncSettings>("connect-sync-state", (e) => cb(e.payload));
+  },
+
+  onChartDisplayState: (cb: (cfg: ChartDisplaySettings) => void): Promise<UnlistenFn> => {
+    if (!isTauriEnv()) return Promise.resolve(() => {});
+    return listen<ChartDisplaySettings>("chart-display-state", (e) => cb(e.payload));
   },
 };

@@ -13,8 +13,9 @@ use tauri::{
 };
 
 use crate::manager::{
-    AppSnapshot, ConnectSyncSettings, ConnectionStatus, DeviceManager, HwGuardPatch, PulseConfig,
-    RampConfig, SafetyGuardConfig, ShadowOverrideOptions, ShadowOverrideResult, ThemeMode,
+    AppSnapshot, ChartDisplaySettings, ConnectSyncSettings, ConnectionStatus, DeviceManager,
+    HwGuardPatch, PulseConfig, RampConfig, SafetyGuardConfig, ShadowOverrideOptions,
+    ShadowOverrideResult, ThemeMode,
 };
 use crate::mcp::{McpLogEntry, McpServerManager, McpServerStatus};
 use crate::mock_device::MockScenarioUpdate;
@@ -199,6 +200,23 @@ fn export_csv_log(app: AppHandle, csv_content: String, prefix: String) -> Result
     save_csv_export(&app, &csv_content, &prefix)
 }
 
+fn resolve_hud_bg_color(app: &AppHandle, mode: ThemeMode) -> Color {
+    let is_light = match mode {
+        ThemeMode::Light => true,
+        ThemeMode::Dark => false,
+        ThemeMode::System => app
+            .get_webview_window("main")
+            .and_then(|w| w.theme().ok())
+            .map(|t| t == Theme::Light)
+            .unwrap_or(false),
+    };
+    if is_light {
+        Color(248, 249, 251, 255)
+    } else {
+        Color(9, 10, 13, 255)
+    }
+}
+
 fn apply_native_window_theme(app: &AppHandle, mode: ThemeMode) {
     let tauri_theme = match mode {
         ThemeMode::System => None,
@@ -207,6 +225,10 @@ fn apply_native_window_theme(app: &AppHandle, mode: ThemeMode) {
     };
     if let Some(win) = app.get_webview_window("main") {
         let _ = win.set_theme(tauri_theme);
+    }
+    if let Some(hud) = app.get_webview_window("mini-hud") {
+        let _ = hud.set_theme(tauri_theme);
+        let _ = hud.set_background_color(Some(resolve_hud_bg_color(app, mode)));
     }
 }
 
@@ -227,6 +249,14 @@ fn update_connect_sync(
     config: ConnectSyncSettings,
 ) -> Result<ConnectSyncSettings, String> {
     mgr.update_connect_sync(config)
+}
+
+#[tauri::command]
+fn update_chart_display(
+    mgr: State<'_, Arc<DeviceManager>>,
+    config: ChartDisplaySettings,
+) -> Result<ChartDisplaySettings, String> {
+    mgr.update_chart_display(config)
 }
 
 #[tauri::command]
@@ -269,6 +299,11 @@ fn clear_mcp_logs(mcp: State<'_, McpServerManager>) {
 }
 
 pub(crate) fn set_mini_hud_visible(app: &AppHandle, target: Option<bool>) -> Result<bool, String> {
+    let current_theme = app
+        .try_state::<Arc<DeviceManager>>()
+        .map(|m| m.get_theme_mode())
+        .unwrap_or(ThemeMode::System);
+
     if let Some(win) = app.get_webview_window("mini-hud") {
         let visible = win.is_visible().unwrap_or(false);
         let next = target.unwrap_or(!visible);
@@ -277,6 +312,7 @@ pub(crate) fn set_mini_hud_visible(app: &AppHandle, target: Option<bool>) -> Res
             let _ = app.emit("mini-hud-state", false);
             return Ok(false);
         } else {
+            apply_native_window_theme(app, current_theme);
             win.show().map_err(|e| format!("显示悬浮窗失败: {e}"))?;
             let _ = win.set_always_on_top(true);
             let _ = win.set_focus();
@@ -290,14 +326,23 @@ pub(crate) fn set_mini_hud_visible(app: &AppHandle, target: Option<bool>) -> Res
         return Ok(false);
     }
 
-    let hud = WebviewWindowBuilder::new(app, "mini-hud", WebviewUrl::App("index.html".into()))
+    let hud_bg = resolve_hud_bg_color(app, current_theme);
+    let mut builder = WebviewWindowBuilder::new(app, "mini-hud", WebviewUrl::App("index.html".into()))
         .title("AX PP300S Mini HUD")
         .inner_size(368.0, 162.0)
         .resizable(false)
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(false)
-        .background_color(Color(9, 13, 22, 255))
+        .background_color(hud_bg);
+
+    builder = match current_theme {
+        ThemeMode::Light => builder.theme(Some(Theme::Light)),
+        ThemeMode::Dark => builder.theme(Some(Theme::Dark)),
+        ThemeMode::System => builder.theme(None),
+    };
+
+    let hud = builder
         .build()
         .map_err(|e| format!("创建迷你悬浮窗失败: {e}"))?;
 
@@ -364,11 +409,28 @@ pub fn run() {
             if let Some(main_win) = app.get_webview_window("main") {
                 let app_handle = app.handle().clone();
                 main_win.on_window_event(move |event| {
-                    if let WindowEvent::CloseRequested { .. } = event {
-                        if let Some(mcp_state) = app_handle.try_state::<McpServerManager>() {
-                            mcp_state.shutdown();
+                    match event {
+                        WindowEvent::CloseRequested { .. } => {
+                            if let Some(mcp_state) = app_handle.try_state::<McpServerManager>() {
+                                mcp_state.shutdown();
+                            }
+                            app_handle.exit(0);
                         }
-                        app_handle.exit(0);
+                        WindowEvent::ThemeChanged(new_theme) => {
+                            if let Some(mgr) = app_handle.try_state::<Arc<DeviceManager>>() {
+                                if mgr.get_theme_mode() == ThemeMode::System {
+                                    if let Some(hud) = app_handle.get_webview_window("mini-hud") {
+                                        let bg = if *new_theme == Theme::Light {
+                                            Color(248, 249, 251, 255)
+                                        } else {
+                                            Color(9, 10, 13, 255)
+                                        };
+                                        let _ = hud.set_background_color(Some(bg));
+                                    }
+                                }
+                            }
+                        }
+                        _ => {}
                     }
                 });
             }
@@ -406,6 +468,7 @@ pub fn run() {
             export_csv_log,
             set_theme_mode,
             update_connect_sync,
+            update_chart_display,
             save_and_sync_hw_guard,
             override_device_with_shadow,
             get_mcp_status,

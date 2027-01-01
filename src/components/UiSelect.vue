@@ -257,13 +257,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ui-select-pop-enter-active,
+.ui-select-pop-enter-active {
+  transition:
+    opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
 .ui-select-pop-leave-active {
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity 0.1s ease-in, transform 0.1s ease-in;
+  transform-origin: top center;
 }
 .ui-select-pop-enter-from,
 .ui-select-pop-leave-to {
   opacity: 0;
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(0.985);
 }
 </style>

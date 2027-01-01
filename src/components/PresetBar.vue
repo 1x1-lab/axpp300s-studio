@@ -72,11 +72,12 @@ async function handleDelete(id: string) {
       </button>
     </div>
 
-    <!-- 新增表单 -->
-    <div
-      v-if="adding"
-      class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
-    >
+    <!-- 新增表单（平滑展开/收起） -->
+    <div class="collapse-wrap" :class="{ 'is-open': adding }">
+      <div class="collapse-inner">
+        <div
+          class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
+        >
       <input
         v-model="form.name"
         placeholder="名称，如 ESP32 3.3V"
@@ -151,6 +152,8 @@ async function handleDelete(id: string) {
           <span>保存预设</span>
         </button>
       </div>
+        </div>
+      </div>
     </div>
 
     <!-- 预设子卡片列表（单列紧凑双行，适配 312px 窄栏不截断、不换行） -->
@@ -161,7 +164,7 @@ async function handleDelete(id: string) {
       暂无预设，点击右上角「新增」添加
     </div>
 
-    <div v-else class="space-y-1.5">
+    <TransitionGroup v-else name="list-fade" tag="div" class="space-y-1.5">
       <div
         v-for="p in ctrl.presets"
         :key="p.id"
@@ -223,6 +226,6 @@ async function handleDelete(id: string) {
           </button>
         </div>
       </div>
-    </div>
+    </TransitionGroup>
   </div>
 </template>

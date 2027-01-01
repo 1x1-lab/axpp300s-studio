@@ -3,7 +3,6 @@ import {
   Bell,
   Bot,
   CheckCircle2,
-  ChevronDown,
   ChevronUp,
   Send,
   Settings,
@@ -108,7 +107,7 @@ function fmtTimeSec(ms: number) {
 <template>
   <!-- 全局通栏底部抽屉：集成 SERIAL HEX / 事件与声光 / 仿真演练，不挤压主界面 -->
   <aside
-    class="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-zinc-200 bg-white transition-transform duration-200 ease-out will-change-transform dark:border-zinc-800 dark:bg-[#0d0f14]"
+    class="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-zinc-200 bg-white transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:border-zinc-800 dark:bg-[#0d0f14]"
     :class="
       hexLog.open
         ? 'translate-y-0 shadow-[0_-12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_-16px_42px_rgba(0,0,0,0.65)]'
@@ -201,12 +200,14 @@ function fmtTimeSec(ms: number) {
       </div>
 
       <button
-        class="inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        class="inline-flex h-6 items-center gap-1 rounded px-2 text-[11px] text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
         @click="hexLog.open = !hexLog.open"
       >
         <span>{{ hexLog.open ? "收起" : "展开" }}</span>
-        <ChevronDown v-if="hexLog.open" class="h-3.5 w-3.5" />
-        <ChevronUp v-else class="h-3.5 w-3.5" />
+        <ChevronUp
+          class="h-3.5 w-3.5 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          :class="hexLog.open ? 'rotate-180' : 'rotate-0'"
+        />
       </button>
     </div>
 
@@ -214,8 +215,9 @@ function fmtTimeSec(ms: number) {
     <div
       class="flex h-[236px] shrink-0 flex-col border-t border-zinc-200 bg-zinc-50 px-4 py-2.5 dark:border-zinc-800/90 dark:bg-[#090a0d]"
     >
+      <Transition name="panel-fade" mode="out-in">
       <!-- Tab 1: SERIAL HEX -->
-      <template v-if="hexLog.activeTab === 'hex'">
+      <div v-if="hexLog.activeTab === 'hex'" key="hex" class="flex min-h-0 flex-1 flex-col">
         <div class="mb-2 flex shrink-0 items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-1.5">
             <input
@@ -306,10 +308,10 @@ function fmtTimeSec(ms: number) {
             <span class="truncate text-zinc-500 dark:text-zinc-400">— {{ item.summary }}</span>
           </div>
         </div>
-      </template>
+      </div>
 
       <!-- Tab 2: 全局事件日志（声光试听已归口至「设置」页签） -->
-      <template v-else-if="hexLog.activeTab === 'events'">
+      <div v-else-if="hexLog.activeTab === 'events'" key="events" class="flex min-h-0 flex-1 flex-col">
         <div class="mb-2 flex shrink-0 items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 text-[11px] text-zinc-500">
             <span class="font-medium text-zinc-700 dark:text-zinc-300">
@@ -369,10 +371,10 @@ function fmtTimeSec(ms: number) {
             </span>
           </div>
         </div>
-      </template>
+      </div>
 
       <!-- Tab 3: 虚拟电源负载仿真（仅 Mock 模式可用） -->
-      <template v-else-if="hexLog.activeTab === 'sim' && conn.status.is_mock">
+      <div v-else-if="hexLog.activeTab === 'sim' && conn.status.is_mock" key="sim" class="flex min-h-0 flex-1 flex-col">
         <div class="flex flex-1 flex-col justify-center gap-3">
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
@@ -423,10 +425,10 @@ function fmtTimeSec(ms: number) {
             </button>
           </div>
         </div>
-      </template>
+      </div>
 
       <!-- Tab 4: MCP 实时调用审计日志（仅在 MCP 开启时展示，配置归口到「设置」页签） -->
-      <template v-else-if="hexLog.activeTab === 'mcp' && mcp.status.enabled">
+      <div v-else-if="hexLog.activeTab === 'mcp' && mcp.status.enabled" key="mcp" class="flex min-h-0 flex-1 flex-col">
         <div
           class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111318]"
         >
@@ -589,7 +591,8 @@ function fmtTimeSec(ms: number) {
             </div>
           </div>
         </div>
-      </template>
+      </div>
+      </Transition>
     </div>
   </aside>
 </template>

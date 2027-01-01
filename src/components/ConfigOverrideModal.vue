@@ -62,14 +62,15 @@ function handleConfirm() {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="ctrl.overrideModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
-      @click.self="!ctrl.overriding && (ctrl.overrideModalOpen = false)"
-    >
+    <Transition name="modal-pop">
       <div
-        class="flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
+        v-if="ctrl.overrideModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+        @click.self="!ctrl.overriding && (ctrl.overrideModalOpen = false)"
       >
+        <div
+          class="modal-panel flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
+        >
         <!-- 标题栏 -->
         <div
           class="flex shrink-0 items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800"
@@ -279,7 +280,8 @@ function handleConfirm() {
             </span>
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>

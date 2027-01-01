@@ -26,7 +26,7 @@ import {
   VolumeX,
   X,
 } from "lucide-vue-next";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { audioAlert } from "../services/audioAlert";
 import { useConnectionStore } from "../stores/connection";
 import { useControlStore } from "../stores/control";
@@ -482,7 +482,7 @@ async function confirmApplySafety() {
         loadHwGuardDraftFromShadow(ctrl.shadow);
         if (conn.status.connected) {
           if (res.failed.length === 0) {
-            extra = `，并已同步下发硬件护栏 (${res.applied.join(" · ")})`;
+            extra = `，并已同步下发 ${res.applied.length} 项硬件护栏`;
           } else {
             extra = `；硬件护栏已保存，下发成功 ${res.applied.length} 项、未生效 ${res.failed.length} 项`;
           }
@@ -542,7 +542,7 @@ async function confirmApplyHwGuard() {
     hwConfirmOpen.value = false;
     if (conn.status.connected) {
       if (res.failed.length === 0) {
-        ctrl.notify(`硬件护栏已保存并下发至电源：${res.applied.join(" · ")}`, "ok");
+        ctrl.notify(`硬件护栏已下发至电源（共 ${res.applied.length} 项）`, "ok");
       } else {
         ctrl.notify(
           `硬件护栏已保存：电源下发成功 ${res.applied.length} 项，未生效 ${res.failed.length} 项（${res.failed[0]}）`,
@@ -637,6 +637,46 @@ const navItems = computed(() => [
     dirty: false,
   },
 ]);
+
+// 设置左侧导航纵向滑动高亮卡片
+const sidebarListRef = ref<HTMLDivElement | null>(null);
+const sidebarBtnRefs = ref<Record<string, HTMLButtonElement | null>>({});
+const sidebarPill = ref({ top: 0, height: 0, visible: false });
+const sidebarPillAnimated = ref(false);
+let sidebarResizeObserver: ResizeObserver | null = null;
+
+function setSidebarBtnRef(id: string, el: unknown) {
+  sidebarBtnRefs.value[id] = el instanceof HTMLButtonElement ? el : null;
+}
+
+function updateSidebarPill(animate = true) {
+  const btn = sidebarBtnRefs.value[activeSection.value];
+  if (!btn) return;
+  sidebarPillAnimated.value = animate && sidebarPill.value.visible;
+  sidebarPill.value = {
+    top: btn.offsetTop,
+    height: btn.offsetHeight,
+    visible: true,
+  };
+}
+
+watch(activeSection, async () => {
+  await nextTick();
+  updateSidebarPill(true);
+});
+
+onMounted(async () => {
+  await nextTick();
+  updateSidebarPill(false);
+  if (sidebarListRef.value) {
+    sidebarResizeObserver = new ResizeObserver(() => updateSidebarPill(false));
+    sidebarResizeObserver.observe(sidebarListRef.value);
+  }
+});
+
+onBeforeUnmount(() => {
+  sidebarResizeObserver?.disconnect();
+});
 </script>
 
 <template>
@@ -655,39 +695,58 @@ const navItems = computed(() => [
           </div>
         </div>
 
-        <button
-          v-for="item in navItems"
-          :key="item.id"
-          class="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition"
-          :class="
-            activeSection === item.id
-              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
-              : 'border-transparent text-zinc-700 hover:bg-zinc-100/80 dark:text-zinc-300 dark:hover:bg-zinc-800/60'
-          "
-          @click="activeSection = item.id"
-        >
-          <ShieldCheck v-if="item.id === 'safety'" class="h-4 w-4 shrink-0" />
-          <Bot v-else-if="item.id === 'mcp'" class="h-4 w-4 shrink-0" />
-          <Palette v-else-if="item.id === 'general'" class="h-4 w-4 shrink-0" />
-          <PlugZap v-else class="h-4 w-4 shrink-0" />
+        <div ref="sidebarListRef" class="relative space-y-1">
+          <!-- 纵向滑动激活背景 -->
+          <div
+            v-if="sidebarPill.visible"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-x-0 top-0 rounded-md border border-zinc-900 bg-zinc-900 dark:border-zinc-500/80 dark:bg-[#1e2533] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+            :class="
+              sidebarPillAnimated
+                ? 'transition-[transform,height] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]'
+                : ''
+            "
+            :style="{
+              height: `${sidebarPill.height}px`,
+              transform: `translateY(${sidebarPill.top}px)`,
+            }"
+          />
 
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-1">
-              <span class="truncate text-xs font-semibold">{{ item.title }}</span>
-              <span class="h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full" :class="item.dot" />
+          <button
+            v-for="item in navItems"
+            :key="item.id"
+            :ref="(el) => setSidebarBtnRef(item.id, el)"
+            class="relative z-10 flex w-full items-center gap-2.5 rounded-md border border-transparent px-2.5 py-2 text-left transition-colors duration-150"
+            :class="
+              activeSection === item.id
+                ? 'text-white dark:text-zinc-50'
+                : 'text-zinc-700 hover:bg-zinc-100/80 dark:text-zinc-300 dark:hover:bg-zinc-800/55'
+            "
+            @click="activeSection = item.id"
+          >
+            <ShieldCheck v-if="item.id === 'safety'" class="h-4 w-4 shrink-0" />
+            <Bot v-else-if="item.id === 'mcp'" class="h-4 w-4 shrink-0" />
+            <Palette v-else-if="item.id === 'general'" class="h-4 w-4 shrink-0" />
+            <PlugZap v-else class="h-4 w-4 shrink-0" />
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="truncate text-xs font-semibold">{{ item.title }}</span>
+                <span class="h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full" :class="item.dot" />
+              </div>
+              <div
+                class="mt-0.5 truncate font-mono-num text-[10px]"
+                :class="
+                  activeSection === item.id
+                    ? 'text-zinc-300 dark:text-zinc-400'
+                    : 'text-zinc-400 dark:text-zinc-500'
+                "
+              >
+                {{ item.dirty ? "存在未上送草稿" : item.subtitle }}
+              </div>
             </div>
-            <div
-              class="mt-0.5 truncate font-mono-num text-[10px]"
-              :class="
-                activeSection === item.id
-                  ? 'text-zinc-300 dark:text-zinc-400'
-                  : 'text-zinc-400 dark:text-zinc-500'
-              "
-            >
-              {{ item.dirty ? "存在未上送草稿" : item.subtitle }}
-            </div>
-          </div>
-        </button>
+          </button>
+        </div>
       </div>
 
       <!-- 底部设备连接状态摘要 -->
@@ -717,8 +776,9 @@ const navItems = computed(() => [
 
     <!-- 右侧内容面板（按分类单屏展示，零冗余留白） -->
     <section class="min-h-0 flex-1 overflow-y-auto pr-1">
+      <Transition name="panel-fade" mode="out-in">
       <!-- ==================== 分组 1：保护与同步 ==================== -->
-      <div v-if="activeSection === 'safety'" class="flex flex-col gap-3">
+      <div v-if="activeSection === 'safety'" key="safety" class="flex flex-col gap-3">
         <div class="grid grid-cols-12 gap-3">
           <!-- 左卡：软件安全护栏 -->
           <div
@@ -1450,7 +1510,7 @@ const navItems = computed(() => [
       </div>
 
       <!-- ==================== 分组 2：MCP AI 服务 ==================== -->
-      <div v-else-if="activeSection === 'mcp'" class="grid grid-cols-12 gap-3">
+      <div v-else-if="activeSection === 'mcp'" key="mcp" class="grid grid-cols-12 gap-3">
         <!-- 左卡：服务控制与权限 -->
         <div
           class="col-span-5 flex flex-col justify-between gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800/90 dark:bg-[#111318]"
@@ -1687,7 +1747,8 @@ const navItems = computed(() => [
               </div>
             </div>
 
-            <template v-if="clientTab === 'http'">
+            <Transition name="panel-fade" mode="out-in">
+            <div v-if="clientTab === 'http'" key="http" class="space-y-3">
               <p class="text-[11px] text-zinc-500">
                 推荐用于 <b>Antigravity / Cursor / VS Code / Windsurf / Cherry Studio / Claude Code</b>：
               </p>
@@ -1718,9 +1779,9 @@ const navItems = computed(() => [
                   {{ copiedKey === "cli" ? "已复制" : "复制命令" }}
                 </button>
               </div>
-            </template>
+            </div>
 
-            <template v-else-if="clientTab === 'sse'">
+            <div v-else-if="clientTab === 'sse'" key="sse" class="space-y-3">
               <p class="text-[11px] text-zinc-500">
                 兼容旧版 HTTP + SSE（<code>/sse</code> + <code>/messages</code>）协议客户端：
               </p>
@@ -1737,9 +1798,9 @@ const navItems = computed(() => [
                   <span>{{ copiedKey === "sse" ? "已复制" : "复制 JSON" }}</span>
                 </button>
               </div>
-            </template>
+            </div>
 
-            <template v-else>
+            <div v-else key="stdio" class="space-y-3">
               <p class="text-[11px] text-zinc-500">
                 适用于 <b>Claude Desktop</b> 等仅支持本地 <code>stdio</code> 的客户端，不弹窗直接桥接到当前运行中的上位机：
               </p>
@@ -1756,7 +1817,8 @@ const navItems = computed(() => [
                   <span>{{ copiedKey === "stdio" ? "已复制" : "复制 JSON" }}</span>
                 </button>
               </div>
-            </template>
+            </div>
+            </Transition>
           </div>
 
           <div
@@ -1771,7 +1833,7 @@ const navItems = computed(() => [
       </div>
 
       <!-- ==================== 分组 3：外观与提示音 ==================== -->
-      <div v-else-if="activeSection === 'general'" class="grid grid-cols-12 gap-3">
+      <div v-else-if="activeSection === 'general'" key="general" class="grid grid-cols-12 gap-3">
         <!-- 左卡：外观与主题 -->
         <div
           class="col-span-6 flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800/90 dark:bg-[#111318]"
@@ -1961,7 +2023,7 @@ const navItems = computed(() => [
       </div>
 
       <!-- ==================== 分组 4：模拟电源与演练 ==================== -->
-      <div v-else class="flex flex-col gap-3">
+      <div v-else key="sim" class="flex flex-col gap-3">
         <div
           class="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800/90 dark:bg-[#111318]"
         >
@@ -2100,18 +2162,20 @@ const navItems = computed(() => [
           </div>
         </div>
       </div>
+      </Transition>
     </section>
   </div>
 
   <!-- 软件安全护栏上送二次确认弹窗 -->
   <Teleport to="body">
+    <Transition name="modal-pop">
     <div
       v-if="confirmOpen && parsedNextSafety"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
       @click.self="!applyingSafety && (confirmOpen = false)"
     >
       <div
-        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
+        class="modal-panel flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
       >
         <div
           class="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800"
@@ -2228,15 +2292,17 @@ const navItems = computed(() => [
         </div>
       </div>
     </div>
+    </Transition>
 
     <!-- 硬件护栏独立上送确认弹窗 -->
+    <Transition name="modal-pop">
     <div
       v-if="hwConfirmOpen && parsedNextHwGuard"
       class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
       @click.self="!applyingHwGuard && (hwConfirmOpen = false)"
     >
       <div
-        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
+        class="modal-panel flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
       >
         <div
           class="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800"
@@ -2341,5 +2407,6 @@ const navItems = computed(() => [
         </div>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>
