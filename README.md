@@ -10,6 +10,7 @@
 ![Offline](https://img.shields.io/badge/Mode-100%25_Offline-10B981?style=flat-square)
 ![MCP](https://img.shields.io/badge/AI_Ready-Built--in_MCP-8B5CF6?style=flat-square)
 ![Tech](https://img.shields.io/badge/Built_with-Tauri_v2_%2B_Vue_3-38BDF8?style=flat-square)
+![License](https://img.shields.io/badge/License-Apache--2.0-F59E0B?style=flat-square)
 
 <br />
 
@@ -176,3 +177,10 @@ cargo test --manifest-path src-tauri/Cargo.toml
 # 打包 Windows 离线安装包
 npm run tauri build
 ```
+
+---
+
+## 致谢与开源协议
+
+- **适配硬件**：AX PP300 / AX PP300S 可编程电源由 **AxinDIY** 设计，硬件资料与固件见 [http://axindiy.com/](http://axindiy.com/)。
+- **开源协议**：本项目基于 [Apache License 2.0](LICENSE) 协议开源（Copyright 2027 Skyxxl）。

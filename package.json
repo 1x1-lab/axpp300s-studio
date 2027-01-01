@@ -2,6 +2,7 @@
   "name": "axpp300s-studio",
   "private": true,
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "description": "AX PP300S 嵌入式短路调试专用离线编程电源上位机",
   "type": "module",
   "scripts": {

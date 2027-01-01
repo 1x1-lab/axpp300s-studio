@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useClipboard } from "@vueuse/core";
-import { Check, Copy, Cpu, Info, Keyboard, ShieldCheck } from "lucide-vue-next";
+import { Check, Copy, Cpu, Globe, Info, Keyboard, Scale, ShieldCheck } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { type AppRuntimeInfo, tauriApi } from "../../services/tauriApi";
 import { useConnectionStore } from "../../stores/connection";
@@ -8,8 +8,12 @@ import { useControlStore } from "../../stores/control";
 import { useMcpStore } from "../../stores/mcp";
 import { UiButton, UiCard } from "../ui";
 
-const REPO_URL = "https://github.com/1x1-lab/axpp300s-tool";
-const REPO_DISPLAY = "github.com/1x1-lab/axpp300s-tool";
+const REPO_URL = "https://github.com/1x1-lab/axpp300s-studio";
+const REPO_DISPLAY = "github.com/1x1-lab/axpp300s-studio";
+const HARDWARE_AUTHOR_NAME = "AxinDIY";
+const HARDWARE_AUTHOR_URL = "http://axindiy.com/";
+const HARDWARE_AUTHOR_DISPLAY = "http://axindiy.com/";
+const LICENSE_NAME = "Apache-2.0";
 
 const conn = useConnectionStore();
 const ctrl = useControlStore();
@@ -51,6 +55,8 @@ const diagnosticText = computed(() => {
     `应用标识: ${appInfo.value.identifier}`,
     `设备连接: ${linkState}`,
     `MCP 服务: ${mcpState}`,
+    `硬件作者: ${HARDWARE_AUTHOR_NAME} (${HARDWARE_AUTHOR_URL})`,
+    `开源协议: ${LICENSE_NAME}`,
     `项目仓库: ${REPO_URL}`,
   ].join("\n");
 });
@@ -151,6 +157,11 @@ const shortcuts = [
               >
                 Built-in MCP
               </span>
+              <span
+                class="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-400"
+              >
+                {{ LICENSE_NAME }}
+              </span>
             </div>
             <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
               专为 AX PP300 / PP300S 可编程电源打造的嵌入式短路调试离线桌面上位机
@@ -215,6 +226,40 @@ const shortcuts = [
           </span>
           <span class="font-mono-num text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
             AX PP300 / AX PP300S
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-3 py-2">
+          <span class="flex shrink-0 items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+            <Globe class="h-3.5 w-3.5 text-zinc-400" />
+            <span>硬件作者</span>
+          </span>
+          <div class="flex min-w-0 items-center gap-1.5">
+            <span
+              class="truncate font-mono-num text-[11px] text-zinc-700 dark:text-zinc-300"
+              :title="`${HARDWARE_AUTHOR_NAME} · ${HARDWARE_AUTHOR_URL}`"
+            >
+              {{ HARDWARE_AUTHOR_NAME }} · {{ HARDWARE_AUTHOR_DISPLAY }}
+            </span>
+            <UiButton
+              variant="secondary"
+              size="xs"
+              @click="copyWithFeedback(HARDWARE_AUTHOR_URL, '硬件作者网站', 'hw-author')"
+            >
+              <Check v-if="copiedKey === 'hw-author'" class="h-3 w-3 text-emerald-500" />
+              <Copy v-else class="h-3 w-3" />
+              <span>{{ copiedKey === "hw-author" ? "已复制" : "复制" }}</span>
+            </UiButton>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 px-3 py-2.5">
+          <span class="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
+            <Scale class="h-3.5 w-3.5 text-zinc-400" />
+            <span>开源协议</span>
+          </span>
+          <span class="font-mono-num text-[11px] font-medium text-zinc-800 dark:text-zinc-200">
+            Apache License 2.0 (Copyright 2027 Skyxxl)
           </span>
         </div>
 

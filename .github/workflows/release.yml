@@ -48,13 +48,12 @@ jobs:
         shell: pwsh
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
+          node-version: 24
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -128,7 +127,7 @@ jobs:
           Write-Host "Resolved: display_version=$displayVersion, safe_version=$safeVersion, bundle_version=$bundleVersion, bundles=$bundles, should_release=$shouldRelease, release_tag=$releaseTag, prerelease=$isPrerelease"
 
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run frontend typecheck and Rust unit tests
         if: ${{ inputs.skip_tests != true }}
@@ -159,7 +158,7 @@ jobs:
           ./scripts/collect-release-assets.ps1 -Version $env:DISPLAY_VERSION -OutputDir "release-assets"
 
       - name: Upload Windows build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AX-PP300S-Studio-${{ steps.meta.outputs.safe_version }}-windows-x64
           path: release-assets/*
@@ -168,7 +167,7 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.meta.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.meta.outputs.release_tag }}
           target_commitish: ${{ github.sha }}
