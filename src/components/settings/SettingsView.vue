@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Bot, Palette, PlugZap, ShieldCheck } from "lucide-vue-next";
-import { computed, ref } from "vue";
+import { Bot, Info, Palette, PlugZap, ShieldCheck } from "lucide-vue-next";
+import { computed, onMounted, ref } from "vue";
 import { useSlidingIndicator } from "../../composables/useSlidingIndicator";
+import { tauriApi } from "../../services/tauriApi";
 import { useConnectionStore } from "../../stores/connection";
 import { useMcpStore } from "../../stores/mcp";
 import { useShortDebugStore } from "../../stores/shortDebug";
 import { useTelemetryStore } from "../../stores/telemetry";
 import { useThemeStore } from "../../stores/theme";
+import AboutSection from "./AboutSection.vue";
 import GeneralSettingsSection from "./GeneralSettingsSection.vue";
 import McpSettingsSection from "./McpSettingsSection.vue";
 import SafetyAndSyncSection from "./SafetyAndSyncSection.vue";
@@ -40,6 +42,12 @@ const mcp = useMcpStore();
 const themeStore = useThemeStore();
 
 const safetySectionDirty = ref(false);
+const appVersion = ref(__APP_VERSION__);
+
+onMounted(async () => {
+  const info = await tauriApi.getAppInfo();
+  appVersion.value = info.version;
+});
 
 const maxV = computed(() =>
   shortStore.safety.ceiling_lock_enabled ? shortStore.safety.max_voltage_mv / 1000 : 30.0
@@ -91,6 +99,13 @@ const navItems = computed(() => [
     title: "模拟电源演练",
     subtitle: conn.status.is_mock ? "仿真电源在线" : "离线未启用",
     dot: conn.status.is_mock ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-700",
+    dirty: false,
+  },
+  {
+    id: "about" as SettingsSection,
+    title: "关于",
+    subtitle: `v${appVersion.value}`,
+    dot: "bg-zinc-300 dark:bg-zinc-700",
     dirty: false,
   },
 ]);
@@ -153,7 +168,8 @@ const {
             <ShieldCheck v-if="item.id === 'safety'" class="h-4 w-4 shrink-0" />
             <Bot v-else-if="item.id === 'mcp'" class="h-4 w-4 shrink-0" />
             <Palette v-else-if="item.id === 'general'" class="h-4 w-4 shrink-0" />
-            <PlugZap v-else class="h-4 w-4 shrink-0" />
+            <PlugZap v-else-if="item.id === 'sim'" class="h-4 w-4 shrink-0" />
+            <Info v-else class="h-4 w-4 shrink-0" />
 
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
@@ -211,7 +227,8 @@ const {
           />
           <McpSettingsSection v-else-if="activeSection === 'mcp'" key="mcp" />
           <GeneralSettingsSection v-else-if="activeSection === 'general'" key="general" />
-          <SimDrillSection v-else key="sim" />
+          <SimDrillSection v-else-if="activeSection === 'sim'" key="sim" />
+          <AboutSection v-else key="about" />
         </KeepAlive>
       </Transition>
     </section>

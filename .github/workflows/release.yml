@@ -1,0 +1,186 @@
+name: Windows Build & Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      bundles:
+        description: "打包格式 (all: NSIS安装包 + MSI + 绿色便携EXE / nsis: NSIS + 便携EXE / portable: 仅便携EXE)"
+        type: choice
+        default: all
+        options:
+          - all
+          - nsis
+          - portable
+      create_release:
+        description: "同时创建并发布 GitHub Release（需填写 release_tag）"
+        type: boolean
+        default: false
+      release_tag:
+        description: "发布版本标签（如 v0.1.0，仅在勾选 create_release 时使用）"
+        type: string
+        required: false
+        default: ""
+      prerelease:
+        description: "标记为预发布版 (Pre-release)"
+        type: boolean
+        default: false
+      skip_tests:
+        description: "跳过 Rust 单元测试（仅用于快速试打包）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-windows:
+    name: Package Windows EXE (x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Resolve version and packaging options
+        id: meta
+        env:
+          INPUT_BUNDLES: ${{ inputs.bundles }}
+          INPUT_CREATE_RELEASE: ${{ inputs.create_release }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          $confPath = "src-tauri/tauri.conf.json"
+          $conf = Get-Content -Path $confPath -Raw -Encoding UTF8 | ConvertFrom-Json
+          $confVersion = [string]$conf.version
+
+          $isTagPush = ($env:GITHUB_EVENT_NAME -eq "push") -and ($env:GITHUB_REF -like "refs/tags/v*")
+          $shouldRelease = $false
+          $releaseTag = ""
+
+          if ($isTagPush) {
+            $shouldRelease = $true
+            $releaseTag = $env:GITHUB_REF_NAME
+          } elseif ($env:INPUT_CREATE_RELEASE -eq "true") {
+            if ([string]::IsNullOrWhiteSpace($env:INPUT_RELEASE_TAG)) {
+              throw "create_release 为 true 时必须填写 release_tag（例如 v0.1.0）。"
+            }
+            $shouldRelease = $true
+            $releaseTag = $env:INPUT_RELEASE_TAG.Trim()
+          }
+
+          $displayVersion = $confVersion
+          $bundleVersion = $confVersion
+
+          if (-not [string]::IsNullOrWhiteSpace($releaseTag)) {
+            $rawVersion = $releaseTag -replace '^[vV]', ''
+            if ($rawVersion -match '^(\d+\.\d+\.\d+)(?:-[0-9A-Za-z.-]+)?$') {
+              $displayVersion = $rawVersion
+              # MSI ProductVersion requires numeric MAJOR.MINOR.PATCH
+              $bundleVersion = $Matches[1]
+            } else {
+              $displayVersion = $rawVersion
+            }
+          }
+
+          $safeVersion = $displayVersion -replace '[^0-9A-Za-z._-]', '-'
+          $isPrerelease = ($env:INPUT_PRERELEASE -eq "true") -or ($displayVersion -match '-')
+          $bundles = if ($isTagPush -or [string]::IsNullOrWhiteSpace($env:INPUT_BUNDLES)) { "all" } else { $env:INPUT_BUNDLES }
+
+          if ($bundleVersion -ne $confVersion) {
+            Write-Host "Syncing tauri.conf.json version: $confVersion -> $bundleVersion"
+            node -e "const fs=require('fs'); const p=process.argv[1]; const v=process.argv[2]; const j=JSON.parse(fs.readFileSync(p,'utf8')); j.version=v; fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n', 'utf8');" $confPath $bundleVersion
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+          "display_version=$displayVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "safe_version=$safeVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "bundle_version=$bundleVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "release_tag=$releaseTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "should_release=$($shouldRelease.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "is_prerelease=$($isPrerelease.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "bundles=$bundles" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+          Write-Host "Resolved: display_version=$displayVersion, safe_version=$safeVersion, bundle_version=$bundleVersion, bundles=$bundles, should_release=$shouldRelease, release_tag=$releaseTag, prerelease=$isPrerelease"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend typecheck and Rust unit tests
+        if: ${{ inputs.skip_tests != true }}
+        run: |
+          npx vue-tsc --noEmit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --manifest-path src-tauri/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build Windows Tauri application
+        env:
+          BUNDLES: ${{ steps.meta.outputs.bundles }}
+          APP_DISPLAY_VERSION: ${{ steps.meta.outputs.display_version }}
+        run: |
+          if ($env:BUNDLES -eq "portable") {
+            npx tauri build --ci --no-bundle
+          } elseif ($env:BUNDLES -eq "nsis") {
+            npx tauri build --ci --bundles nsis
+          } else {
+            npx tauri build --ci --bundles nsis,msi
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Collect EXE installers, portable EXE and SHA-256 checksums
+        env:
+          DISPLAY_VERSION: ${{ steps.meta.outputs.safe_version }}
+        run: |
+          ./scripts/collect-release-assets.ps1 -Version $env:DISPLAY_VERSION -OutputDir "release-assets"
+
+      - name: Upload Windows build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AX-PP300S-Studio-${{ steps.meta.outputs.safe_version }}-windows-x64
+          path: release-assets/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.release_tag }}
+          target_commitish: ${{ github.sha }}
+          name: AX PP300S Studio ${{ steps.meta.outputs.release_tag }}
+          prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: release-assets/*
+          body: |
+            ## 下载说明（Windows x64）
+
+            - **`*-x64-setup.exe`**（推荐）：标准安装向导，支持中英文界面，自动创建桌面与开始菜单快捷方式。
+            - **`*-x64-portable.exe`**：绿色单文件便携版，无需安装，双击即可运行（需 Windows 10/11 系统自带 WebView2 运行时）。
+            - **`*-x64.msi`**：Windows Installer 企业部署安装包。
+            - **`SHA256SUMS.txt`**：各安装包 SHA-256 校验值。

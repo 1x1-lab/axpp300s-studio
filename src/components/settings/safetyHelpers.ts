@@ -1,6 +1,6 @@
 import type { HwGuardPatch, SafetyGuardConfig, ShadowSettings } from "../../types/power";
 
-export type SettingsSection = "safety" | "mcp" | "general" | "sim";
+export type SettingsSection = "safety" | "mcp" | "general" | "sim" | "about";
 
 export interface DerivedHwGuard {
   ovp_mv: number;
