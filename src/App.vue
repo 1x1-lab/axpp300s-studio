@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
           class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition"
           :class="
             activeTab === 'dashboard'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="activeTab = 'dashboard'"
@@ -234,7 +234,7 @@ onBeforeUnmount(() => {
           class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition"
           :class="
             activeTab === 'short'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="activeTab = 'short'"
@@ -251,7 +251,7 @@ onBeforeUnmount(() => {
           class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition"
           :class="
             activeTab === 'hw_presets'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="activeTab = 'hw_presets'"
@@ -264,7 +264,7 @@ onBeforeUnmount(() => {
           class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition"
           :class="
             activeTab === 'settings'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="activeTab = 'settings'"
@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
       <div class="flex shrink-0 items-center gap-2">
         <button
           v-if="shortStore.safety.ceiling_lock_enabled"
-          class="flex h-7 items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 font-mono-num text-[11px] font-semibold text-amber-800 transition hover:border-amber-400 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:border-amber-400"
+          class="flex h-7 items-center gap-1 rounded-md border border-amber-300 bg-amber-50 px-2 font-mono-num text-[11px] font-semibold text-amber-800 transition hover:border-amber-400 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:border-amber-400 dark:hover:bg-amber-500/20"
           title="Rust 后端安全上限硬锁已生效（点击前往设置修改或解除）"
           @click="openSettings('safety')"
         >
@@ -321,8 +321,8 @@ onBeforeUnmount(() => {
         >
           <ShieldAlert class="h-3.5 w-3.5 shrink-0" />
           <span>急停</span>
-          <kbd class="inline-flex h-4 items-center justify-center rounded bg-black/25 px-1.5 font-mono text-[10px] leading-none">
-            <span class="translate-y-[0.5px] leading-none">Esc</span>
+          <kbd class="my-[5px] inline-flex self-stretch items-center justify-center rounded bg-black/25 px-1.5 font-mono-num text-[9.5px] leading-none font-semibold tracking-wide">
+            <span class="leading-none">ESC</span>
           </kbd>
         </button>
       </div>

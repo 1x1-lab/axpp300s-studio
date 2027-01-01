@@ -263,12 +263,14 @@ export const useControlStore = defineStore("control", () => {
     }
   }
 
-  async function setVoltageV(volts: number) {
+  async function setVoltageV(volts: number, silent = false) {
     busy.value = true;
     try {
       await tauriApi.setVoltageMv(Math.round(volts * 1000));
       audioAlert.playTick();
-      notify(`VSET 已下发: ${volts.toFixed(2)} V`, "ok");
+      if (!silent) {
+        notify(`VSET 已下发: ${volts.toFixed(2)} V`, "ok");
+      }
     } catch (e) {
       notify(String(e), "error");
       throw e;
@@ -277,12 +279,14 @@ export const useControlStore = defineStore("control", () => {
     }
   }
 
-  async function setCurrentA(amps: number) {
+  async function setCurrentA(amps: number, silent = false) {
     busy.value = true;
     try {
       await tauriApi.setCurrentMa(Math.round(amps * 1000));
       audioAlert.playTick();
-      notify(`ISET 已下发: ${amps.toFixed(2)} A`, "ok");
+      if (!silent) {
+        notify(`ISET 已下发: ${amps.toFixed(2)} A`, "ok");
+      }
     } catch (e) {
       notify(String(e), "error");
       throw e;

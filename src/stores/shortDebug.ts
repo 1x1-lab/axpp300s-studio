@@ -101,12 +101,43 @@ export const useShortDebugStore = defineStore("shortDebug", () => {
 
   async function applyStepCurrent(amps: number) {
     const ctrl = useControlStore();
-    const clamped = safety.value.ceiling_lock_enabled
-      ? Math.min(amps, safety.value.max_current_ma / 1000)
-      : amps;
-    injectCurrentA.value = Number(Math.max(0.05, clamped).toFixed(2));
-    await ctrl.setVoltageV(injectVoltageV.value);
-    await ctrl.setCurrentA(injectCurrentA.value);
+    const minAllowed = 0.05;
+    const maxAllowed = safety.value.ceiling_lock_enabled
+      ? safety.value.max_current_ma / 1000
+      : 10.1;
+    const prev = injectCurrentA.value;
+    const next = Number(Math.min(maxAllowed, Math.max(minAllowed, amps)).toFixed(2));
+
+    if (Math.abs(next - prev) < 1e-9) {
+      if (amps > maxAllowed + 1e-9) {
+        ctrl.notify(
+          safety.value.ceiling_lock_enabled
+            ? `已达安全电流上限 ${maxAllowed.toFixed(2)} A，无法继续增加`
+            : `已达最大电流量程 ${maxAllowed.toFixed(2)} A`,
+          "warn"
+        );
+      } else if (amps < minAllowed - 1e-9) {
+        ctrl.notify(`已达最小步进电流 ${minAllowed.toFixed(2)} A`, "warn");
+      }
+      return;
+    }
+
+    const hitMax = amps > maxAllowed + 1e-9;
+    injectCurrentA.value = next;
+    try {
+      await ctrl.setVoltageV(injectVoltageV.value, true);
+      await ctrl.setCurrentA(injectCurrentA.value, hitMax);
+      if (hitMax) {
+        ctrl.notify(
+          safety.value.ceiling_lock_enabled
+            ? `已触及安全电流上限：已限幅下发 ${next.toFixed(2)} A`
+            : `已触及最大量程：已限幅下发 ${next.toFixed(2)} A`,
+          "warn"
+        );
+      }
+    } catch {
+      // 错误已提示
+    }
   }
 
   async function startPulse() {

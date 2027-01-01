@@ -661,7 +661,7 @@ const navItems = computed(() => [
           class="flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition"
           :class="
             activeSection === item.id
-              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
               : 'border-transparent text-zinc-700 hover:bg-zinc-100/80 dark:text-zinc-300 dark:hover:bg-zinc-800/60'
           "
           @click="activeSection = item.id"
@@ -680,7 +680,7 @@ const navItems = computed(() => [
               class="mt-0.5 truncate font-mono-num text-[10px]"
               :class="
                 activeSection === item.id
-                  ? 'text-zinc-300 dark:text-zinc-600'
+                  ? 'text-zinc-300 dark:text-zinc-400'
                   : 'text-zinc-400 dark:text-zinc-500'
               "
             >
@@ -755,8 +755,8 @@ const navItems = computed(() => [
                   class="inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition"
                   :class="
                     draftSafety.ceiling_lock_enabled
-                      ? 'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
-                      : 'border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400'
+                      ? 'border border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-amber-500/50 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:border-amber-400/75 dark:hover:bg-amber-500/25'
+                      : 'border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100'
                   "
                   @click="toggleLockDraft"
                 >
@@ -783,16 +783,16 @@ const navItems = computed(() => [
                     v-for="rail in RAIL_CEILINGS"
                     :key="rail.mv"
                     :title="rail.label"
-                    class="rounded border py-1 font-mono-num text-[11px] font-medium transition"
+                    class="inline-flex h-6 items-center justify-center rounded border font-mono-num text-[11px] font-medium transition"
                     :class="
                       draftSafety.ceiling_lock_enabled &&
                       draftSafety.max_voltage_v === (rail.mv / 1000).toFixed(2)
-                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600'
+                        ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#232a38] dark:text-zinc-50'
+                        : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
                     "
                     @click="selectRailPresetDraft(rail.mv)"
                   >
-                    {{ shortRailLabel(rail.mv) }}
+                    <span>{{ shortRailLabel(rail.mv) }}</span>
                   </button>
                 </div>
               </div>
@@ -1034,7 +1034,7 @@ const navItems = computed(() => [
               <div class="flex shrink-0 items-center gap-1.5">
                 <button
                   :disabled="!hasUnsavedSafetyChanges"
-                  class="inline-flex h-7 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300"
+                  class="inline-flex h-7 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 enabled:hover:border-zinc-900 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-zinc-100"
                   @click="resetSafetyDraft"
                 >
                   <RotateCcw class="h-3 w-3" />
@@ -1042,7 +1042,7 @@ const navItems = computed(() => [
                 </button>
                 <button
                   :disabled="!hasUnsavedSafetyChanges || hasSafetyErrors"
-                  class="inline-flex h-7 items-center gap-1 rounded bg-zinc-900 px-2.5 text-[11px] font-semibold text-white hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                  class="inline-flex h-7 items-center gap-1 rounded bg-zinc-900 px-2.5 text-[11px] font-semibold text-white transition enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
                   @click="requestSubmitSafety"
                 >
                   <Send class="h-3 w-3" />
@@ -1076,7 +1076,7 @@ const navItems = computed(() => [
                 </div>
 
                 <button
-                  class="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400"
+                  class="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
                   title="根据当前软件安全护栏自动推算 OVP/OCP/OPP/OTP（仅填入草稿）"
                   @click="fillHwGuardFromSafety"
                 >
@@ -1296,7 +1296,7 @@ const navItems = computed(() => [
               <div class="flex shrink-0 items-center gap-1.5">
                 <button
                   :disabled="!hasUnsavedHwGuardChanges"
-                  class="inline-flex h-7 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300"
+                  class="inline-flex h-7 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 enabled:hover:border-zinc-900 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-zinc-100"
                   @click="resetHwGuardDraft"
                 >
                   <RotateCcw class="h-3 w-3" />
@@ -1304,7 +1304,7 @@ const navItems = computed(() => [
                 </button>
                 <button
                   :disabled="hasHwGuardErrors || (!hasUnsavedHwGuardChanges && !conn.status.connected)"
-                  class="inline-flex h-7 items-center gap-1 rounded bg-zinc-900 px-2.5 text-[11px] font-semibold text-white hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                  class="inline-flex h-7 items-center gap-1 rounded bg-zinc-900 px-2.5 text-[11px] font-semibold text-white transition enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
                   @click="requestSubmitHwGuard"
                 >
                   <Send class="h-3 w-3" />
@@ -1339,7 +1339,7 @@ const navItems = computed(() => [
 
             <button
               :disabled="!conn.status.connected || ctrl.overriding || ctrl.shadowPreviewItems.length === 0"
-              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-white transition hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-zinc-900 px-3 text-xs font-medium text-white transition enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
               @click="ctrl.requestManualShadowOverride()"
             >
               <Upload class="h-3.5 w-3.5" />
@@ -1479,11 +1479,11 @@ const navItems = computed(() => [
 
               <button
                 :disabled="mcp.busy"
-                class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-semibold transition disabled:opacity-40"
+                class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
                 :class="
                   mcp.status.running
-                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400'
-                    : 'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                    ? 'border-emerald-600 bg-emerald-600 text-white enabled:hover:bg-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300 dark:enabled:hover:border-emerald-400/75 dark:enabled:hover:bg-emerald-500/25'
+                    : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:bg-zinc-700 dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
                 "
                 @click="mcp.updateSettings({ enabled: !mcp.status.enabled })"
               >
@@ -1513,7 +1513,7 @@ const navItems = computed(() => [
                   </span>
                 </div>
                 <button
-                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[10px] font-medium text-zinc-700 hover:border-zinc-900 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300"
+                  class="inline-flex h-6 shrink-0 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[10px] font-medium text-zinc-700 hover:border-zinc-900 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
                   @click="copyWithFeedback(mcp.status.endpoint_url, ' MCP 地址', 'url')"
                 >
                   <Check v-if="copiedKey === 'url'" class="h-3 w-3 text-emerald-500" />
@@ -1529,12 +1529,12 @@ const navItems = computed(() => [
                     v-model="draftMcpPort"
                     type="text"
                     inputmode="numeric"
-                    class="h-7 w-20 rounded border border-zinc-300 bg-white px-2 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+                    class="h-7 w-20 rounded border border-zinc-300 bg-white px-2 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
                     @keydown.enter="applyMcpPort"
                   />
                   <button
                     :disabled="mcp.busy"
-                    class="h-7 rounded border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300"
+                    class="h-7 rounded border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 enabled:hover:border-zinc-900 disabled:opacity-40 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-zinc-100"
                     @click="applyMcpPort"
                   >
                     应用
@@ -1625,7 +1625,7 @@ const navItems = computed(() => [
             </div>
             <button
               v-if="mcp.status.enabled"
-              class="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400"
+              class="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
               @click="hexLog.openTab('mcp')"
             >
               <ScrollText class="h-3 w-3" />
@@ -1652,37 +1652,37 @@ const navItems = computed(() => [
                 class="flex rounded-md border border-zinc-200 bg-zinc-100 p-0.5 text-[11px] dark:border-zinc-800 dark:bg-[#0d0f14]"
               >
                 <button
-                  class="rounded px-2 py-1 font-medium transition"
+                  class="inline-flex h-6 items-center justify-center rounded px-2 font-medium transition"
                   :class="
                     clientTab === 'http'
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
                       : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   "
                   @click="clientTab = 'http'"
                 >
-                  Streamable HTTP
+                  <span class="mono-opt">Streamable HTTP</span>
                 </button>
                 <button
-                  class="rounded px-2 py-1 font-medium transition"
+                  class="inline-flex h-6 items-center justify-center rounded px-2 font-medium transition"
                   :class="
                     clientTab === 'sse'
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
                       : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   "
                   @click="clientTab = 'sse'"
                 >
-                  Legacy SSE
+                  <span class="mono-opt">Legacy SSE</span>
                 </button>
                 <button
-                  class="rounded px-2 py-1 font-medium transition"
+                  class="inline-flex h-6 items-center justify-center rounded px-2 font-medium transition"
                   :class="
                     clientTab === 'stdio'
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
                       : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                   "
                   @click="clientTab = 'stdio'"
                 >
-                  Stdio 桥接
+                  <span>Stdio 桥接</span>
                 </button>
               </div>
             </div>
@@ -1712,7 +1712,7 @@ const navItems = computed(() => [
                   <span class="truncate">{{ mcp.claudeCodeCliCmd }}</span>
                 </div>
                 <button
-                  class="shrink-0 rounded border border-zinc-300 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-700 hover:border-zinc-900 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300"
+                  class="shrink-0 rounded border border-zinc-300 bg-white px-2 py-0.5 text-[10px] font-medium text-zinc-700 hover:border-zinc-900 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
                   @click="copyWithFeedback(mcp.claudeCodeCliCmd, ' CLI 命令', 'cli')"
                 >
                   {{ copiedKey === "cli" ? "已复制" : "复制命令" }}
@@ -1802,8 +1802,8 @@ const navItems = computed(() => [
               class="flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition"
               :class="
                 themeStore.mode === opt.mode
-                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600'
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+                  : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
               "
               @click="themeStore.setMode(opt.mode)"
             >
@@ -1817,7 +1817,7 @@ const navItems = computed(() => [
                 class="text-[10px] leading-snug"
                 :class="
                   themeStore.mode === opt.mode
-                    ? 'text-zinc-300 dark:text-zinc-600'
+                    ? 'text-zinc-300 dark:text-zinc-400'
                     : 'text-zinc-400 dark:text-zinc-500'
                 "
               >
@@ -1849,8 +1849,8 @@ const navItems = computed(() => [
               class="inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition"
               :class="
                 tel.muted
-                  ? 'border-zinc-300 bg-zinc-100 text-zinc-500 hover:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400'
-                  : 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                  ? 'border-zinc-300 bg-zinc-100 text-zinc-500 hover:border-zinc-500 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:bg-[#1c202a] dark:hover:text-zinc-200'
+                  : 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:border-emerald-400/70 dark:hover:bg-emerald-500/25'
               "
               @click="tel.toggleMute()"
             >
@@ -1862,28 +1862,28 @@ const navItems = computed(() => [
 
           <div class="grid grid-cols-2 gap-2">
             <button
-              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-500"
+              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-[#171b24] dark:hover:text-zinc-100"
               @click="audioAlert.playConnected()"
             >
               <Volume2 class="h-3.5 w-3.5 text-sky-500" />
               <span>试听：串口连接</span>
             </button>
             <button
-              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-500"
+              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-white hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-[#171b24] dark:hover:text-zinc-100"
               @click="audioAlert.playEnteredCc()"
             >
               <Volume2 class="h-3.5 w-3.5 text-amber-500" />
               <span>试听：进入 CC 限流</span>
             </button>
             <button
-              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-emerald-500 hover:bg-white hover:text-emerald-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:text-emerald-400"
+              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-emerald-500 hover:bg-white hover:text-emerald-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-emerald-400 dark:hover:bg-[#171b24] dark:hover:text-emerald-400"
               @click="audioAlert.playShortCleared()"
             >
               <CheckCircle2 class="h-3.5 w-3.5 text-emerald-500" />
               <span>试听：短路解除</span>
             </button>
             <button
-              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-red-500 hover:bg-white hover:text-red-600 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:text-red-400"
+              class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:border-red-500 hover:bg-white hover:text-red-600 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-red-400 dark:hover:bg-[#171b24] dark:hover:text-red-400"
               @click="audioAlert.playWarning()"
             >
               <Volume2 class="h-3.5 w-3.5 text-red-500" />
@@ -1927,8 +1927,8 @@ const navItems = computed(() => [
               class="flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition"
               :class="
                 conn.status.poll_hz === opt.hz
-                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-                  : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600'
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
+                  : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
               "
               @click="conn.setPollHz(opt.hz)"
             >
@@ -1938,7 +1938,7 @@ const navItems = computed(() => [
                   class="rounded px-1.5 py-0.5 font-mono-num text-[10px]"
                   :class="
                     conn.status.poll_hz === opt.hz
-                      ? 'bg-white/15 text-zinc-100 dark:bg-zinc-950/15 dark:text-zinc-950'
+                      ? 'bg-white/15 text-zinc-100 dark:bg-zinc-700/80 dark:text-zinc-100'
                       : 'bg-zinc-200/70 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
                   "
                 >
@@ -1949,7 +1949,7 @@ const navItems = computed(() => [
                 class="text-[10px] leading-snug"
                 :class="
                   conn.status.poll_hz === opt.hz
-                    ? 'text-zinc-300 dark:text-zinc-600'
+                    ? 'text-zinc-300 dark:text-zinc-400'
                     : 'text-zinc-400 dark:text-zinc-500'
                 "
               >
@@ -1983,11 +1983,11 @@ const navItems = computed(() => [
 
             <button
               :disabled="conn.connecting"
-              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold transition disabled:opacity-40"
+              class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
               :class="
                 conn.status.connected && conn.status.is_mock
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400'
-                  : 'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                  ? 'border-emerald-600 bg-emerald-600 text-white enabled:hover:bg-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300 dark:enabled:hover:border-emerald-400/75 dark:enabled:hover:bg-emerald-500/25'
+                  : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:bg-zinc-700 dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
               "
               @click="handleMockConnect"
             >
@@ -2042,7 +2042,7 @@ const navItems = computed(() => [
           <div class="grid grid-cols-5 gap-2">
             <button
               :disabled="!conn.status.is_mock"
-              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition hover:border-red-500 hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-red-400"
+              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition enabled:hover:border-red-500 enabled:hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:enabled:hover:border-red-400 dark:enabled:hover:bg-[#171b24]"
               @click="shortStore.setMockProfile({ kind: 'dead_short', resistance_ohm: 0.45 })"
             >
               <span class="font-mono-num text-xs font-semibold text-red-600 dark:text-red-400">0.45 Ω</span>
@@ -2052,7 +2052,7 @@ const navItems = computed(() => [
 
             <button
               :disabled="!conn.status.is_mock"
-              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition hover:border-amber-500 hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-amber-400"
+              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition enabled:hover:border-amber-500 enabled:hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:enabled:hover:border-amber-400 dark:enabled:hover:bg-[#171b24]"
               @click="shortStore.setMockProfile({ kind: 'dead_short', resistance_ohm: 4.5 })"
             >
               <span class="font-mono-num text-xs font-semibold text-amber-600 dark:text-amber-400">4.50 Ω</span>
@@ -2062,7 +2062,7 @@ const navItems = computed(() => [
 
             <button
               :disabled="!conn.status.is_mock"
-              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition hover:border-zinc-900 hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-zinc-400"
+              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition enabled:hover:border-sky-500 enabled:hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:enabled:hover:border-sky-400 dark:enabled:hover:bg-[#171b24]"
               @click="
                 shortStore.setMockProfile({
                   kind: 'intermittent_short',
@@ -2071,14 +2071,14 @@ const navItems = computed(() => [
                 })
               "
             >
-              <span class="font-mono-num text-xs font-semibold text-zinc-800 dark:text-zinc-200">0.6↔35Ω</span>
+              <span class="font-mono-num text-xs font-semibold text-sky-600 dark:text-sky-400">0.6↔35Ω</span>
               <span class="text-[11px] font-medium text-zinc-800 dark:text-zinc-200">间歇短路</span>
               <span class="text-[10px] text-zinc-400">周期跳变波动</span>
             </button>
 
             <button
               :disabled="!conn.status.is_mock"
-              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition hover:border-emerald-500 hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-emerald-400"
+              class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition enabled:hover:border-emerald-500 enabled:hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:enabled:hover:border-emerald-400 dark:enabled:hover:bg-[#171b24]"
               @click="shortStore.setMockProfile({ kind: 'normal_board', resistance_ohm: 33 })"
             >
               <span class="font-mono-num text-xs font-semibold text-emerald-600 dark:text-emerald-400">33.0 Ω</span>
@@ -2088,14 +2088,14 @@ const navItems = computed(() => [
 
             <button
               :disabled="!conn.status.is_mock"
-              class="flex flex-col items-start justify-between gap-1 rounded-md border border-emerald-600 bg-emerald-600 p-2.5 text-left text-white transition hover:bg-emerald-700 disabled:opacity-40"
+              class="flex flex-col items-start justify-between gap-1 rounded-md border border-emerald-300 bg-emerald-50/80 p-2.5 text-left text-emerald-800 transition enabled:hover:border-emerald-500 enabled:hover:bg-emerald-100/80 disabled:opacity-40 dark:border-emerald-500/40 dark:bg-emerald-500/12 dark:text-emerald-300 dark:enabled:hover:border-emerald-400 dark:enabled:hover:bg-emerald-500/20"
               @click="shortStore.triggerMockShortCleared()"
             >
               <div class="flex items-center gap-1 text-xs font-semibold">
                 <CheckCircle2 class="h-3.5 w-3.5" />
                 <span>吹掉电容</span>
               </div>
-              <span class="text-[10px] text-emerald-100">触发 CC→CV 解除检测</span>
+              <span class="text-[10px] text-emerald-700/80 dark:text-emerald-400/80">触发 CC→CV 解除检测</span>
             </button>
           </div>
         </div>
@@ -2111,7 +2111,7 @@ const navItems = computed(() => [
       @click.self="!applyingSafety && (confirmOpen = false)"
     >
       <div
-        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111318]"
+        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
       >
         <div
           class="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800"
@@ -2141,7 +2141,7 @@ const navItems = computed(() => [
             <p v-for="(w, idx) in safetyRiskWarnings" :key="idx">• {{ w }}</p>
           </div>
 
-          <div class="rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
             <div
               class="border-b border-zinc-100 bg-zinc-50 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14]"
             >
@@ -2217,8 +2217,8 @@ const navItems = computed(() => [
             class="inline-flex h-8 items-center gap-1.5 rounded-md px-4 text-xs font-semibold text-white transition disabled:opacity-40"
             :class="
               safetyRiskWarnings.length > 0
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                ? 'bg-red-600 enabled:hover:bg-red-700'
+                : 'bg-zinc-900 enabled:hover:bg-zinc-700 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
             "
             @click="confirmApplySafety"
           >
@@ -2236,7 +2236,7 @@ const navItems = computed(() => [
       @click.self="!applyingHwGuard && (hwConfirmOpen = false)"
     >
       <div
-        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111318]"
+        class="flex w-full max-w-[480px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
       >
         <div
           class="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800"
@@ -2257,7 +2257,7 @@ const navItems = computed(() => [
         </div>
 
         <div class="space-y-3 p-4 text-xs">
-          <div class="rounded-lg border border-zinc-200 dark:border-zinc-800">
+          <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
             <div
               class="border-b border-zinc-100 bg-zinc-50 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14]"
             >
@@ -2324,7 +2324,7 @@ const navItems = computed(() => [
           </button>
           <button
             :disabled="applyingHwGuard"
-            class="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-700 disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            class="inline-flex h-8 items-center gap-1.5 rounded-md bg-zinc-900 px-4 text-xs font-semibold text-white transition enabled:hover:bg-zinc-700 disabled:opacity-40 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
             @click="confirmApplyHwGuard"
           >
             <Check class="h-3.5 w-3.5" />

@@ -68,7 +68,7 @@ function handleConfirm() {
       @click.self="!ctrl.overriding && (ctrl.overrideModalOpen = false)"
     >
       <div
-        class="flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-[#111318]"
+        class="flex max-h-[86vh] w-full max-w-[520px] flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
       >
         <!-- 标题栏 -->
         <div
@@ -127,7 +127,7 @@ function handleConfirm() {
           <!-- 分组 1：硬件护栏与定时（电源本机保护） -->
           <div
             v-if="ctrl.hwGuardPreviewItems.length > 0"
-            class="rounded-lg border border-zinc-200 dark:border-zinc-800"
+            class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
           >
             <label
               class="flex cursor-pointer items-center justify-between border-b border-zinc-100 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
@@ -175,7 +175,7 @@ function handleConfirm() {
           <!-- 分组 2：电源输出设定 -->
           <div
             v-if="ctrl.setpointPreviewItems.length > 0"
-            class="rounded-lg border border-zinc-200 dark:border-zinc-800"
+            class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
           >
             <label
               class="flex cursor-pointer items-center justify-between border-b border-zinc-100 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
@@ -236,7 +236,7 @@ function handleConfirm() {
           </div>
 
           <p class="text-[11px] leading-relaxed text-zinc-500">
-            提示：先写硬件保护再写限流与电压；`OVP/OCP/DELAY/REV/ISET/VSET` 需电源处于「数字或曲线界面」，`OPP/OTP` 全界面有效。本操作不会自动打开输出 (0x08)。
+            提示：先写硬件保护再写限流与电压；<span class="font-mono-num text-zinc-700 dark:text-zinc-300">OVP/OCP/DELAY/REV/ISET/VSET</span> 需电源处于「数字或曲线界面」，<span class="font-mono-num text-zinc-700 dark:text-zinc-300">OPP/OTP</span> 全界面有效。本操作不会自动打开输出 (0x08)。
           </p>
 
           <label
@@ -269,7 +269,7 @@ function handleConfirm() {
             :class="
               tel.outputOn
                 ? 'bg-red-600 text-white hover:bg-red-700'
-                : 'bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+                : 'bg-zinc-900 text-white enabled:hover:bg-zinc-700 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
             "
             @click="handleConfirm"
           >

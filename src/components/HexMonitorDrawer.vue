@@ -122,20 +122,20 @@ function fmtTimeSec(ms: number) {
           class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
           :class="
             hexLog.open && hexLog.activeTab === 'hex'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="selectTab('hex')"
         >
-          <Terminal class="h-3 w-3" />
-          <span>SERIAL HEX ({{ hexLog.entries.length }})</span>
+          <Terminal class="h-3 w-3 shrink-0" />
+          <span class="font-mono-num">SERIAL HEX ({{ hexLog.entries.length }})</span>
         </button>
 
         <button
           class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
           :class="
             hexLog.open && hexLog.activeTab === 'events'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="selectTab('events')"
@@ -149,7 +149,7 @@ function fmtTimeSec(ms: number) {
           class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
           :class="
             hexLog.open && hexLog.activeTab === 'sim'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="selectTab('sim')"
@@ -163,7 +163,7 @@ function fmtTimeSec(ms: number) {
           class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
           :class="
             hexLog.open && hexLog.activeTab === 'mcp'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
           "
           @click="selectTab('mcp')"
@@ -221,12 +221,12 @@ function fmtTimeSec(ms: number) {
             <input
               v-model="rawInput"
               placeholder="输入十六进制帧，如 A5 08 01 00 09 5A"
-              class="h-7 w-64 rounded border border-zinc-300 bg-white px-2 font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-100"
+              class="h-7 w-64 rounded border border-zinc-300 bg-white px-2 font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-100 dark:focus:border-zinc-400"
               @keydown.enter="sendManual"
             />
             <button
               :disabled="!conn.status.connected"
-              class="inline-flex h-7 items-center justify-center gap-1 rounded bg-zinc-900 px-2.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+              class="inline-flex h-7 items-center justify-center gap-1 rounded bg-zinc-900 px-2.5 text-xs font-medium text-white enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
               @click="sendManual"
             >
               <Send class="h-3 w-3" />
@@ -234,28 +234,28 @@ function fmtTimeSec(ms: number) {
             </button>
 
             <button
-              class="rounded border border-zinc-300 bg-white px-2 py-1 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+              class="inline-flex h-7 items-center justify-center rounded border border-zinc-300 bg-white px-2 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
               @click="fillQuick('A5 FF 00 00 FF 5A')"
             >
-              0xFF查询
+              <span>0xFF查询</span>
             </button>
             <button
-              class="rounded border border-zinc-300 bg-white px-2 py-1 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+              class="inline-flex h-7 items-center justify-center rounded border border-zinc-300 bg-white px-2 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
               @click="fillQuick('A5 00 4A 01 4B 5A')"
             >
-              VSET=3.30V
+              <span>VSET=3.30V</span>
             </button>
             <button
-              class="rounded border border-zinc-300 bg-white px-2 py-1 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+              class="inline-flex h-7 items-center justify-center rounded border border-zinc-300 bg-white px-2 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
               @click="fillQuick('A5 08 01 00 09 5A')"
             >
-              ON
+              <span>ON</span>
             </button>
             <button
-              class="rounded border border-zinc-300 bg-white px-2 py-1 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+              class="inline-flex h-7 items-center justify-center rounded border border-zinc-300 bg-white px-2 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
               @click="fillQuick('A5 08 00 00 08 5A')"
             >
-              OFF
+              <span>OFF</span>
             </button>
           </div>
 
@@ -294,7 +294,7 @@ function fmtTimeSec(ms: number) {
               class="w-7 shrink-0 rounded px-1 text-center text-[10px] font-semibold"
               :class="
                 item.direction === 'TX'
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-200 dark:text-zinc-950'
+                  ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-100 dark:ring-1 dark:ring-inset dark:ring-zinc-600/70'
                   : item.ok
                     ? 'bg-blue-50 text-blue-700 dark:bg-sky-500/15 dark:text-sky-400'
                     : 'bg-red-50 text-red-700 dark:bg-red-500/20 dark:text-red-400'
@@ -319,7 +319,7 @@ function fmtTimeSec(ms: number) {
 
           <div class="flex items-center gap-2">
             <button
-              class="inline-flex h-6 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-300 dark:hover:border-zinc-400"
+              class="inline-flex h-6 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[11px] text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
               @click="
                 hexLog.open = false;
                 emit('open-settings', 'general');
@@ -385,13 +385,13 @@ function fmtTimeSec(ms: number) {
 
           <div class="grid grid-cols-5 gap-2">
             <button
-              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-red-500 hover:text-red-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:text-red-400"
+              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-red-500 hover:text-red-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:border-red-400 dark:hover:bg-[#171b24] dark:hover:text-red-400"
               @click="shortStore.setMockProfile({ kind: 'dead_short', resistance_ohm: 0.45 })"
             >
               <span>0.45Ω 死短路</span>
             </button>
             <button
-              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:text-amber-400"
+              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-amber-500 hover:text-amber-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:border-amber-400 dark:hover:bg-[#171b24] dark:hover:text-amber-400"
               @click="shortStore.setMockProfile({ kind: 'dead_short', resistance_ohm: 4.5 })"
             >
               <span>4.5Ω 芯片漏电</span>
@@ -409,7 +409,7 @@ function fmtTimeSec(ms: number) {
               <span>间歇性短路</span>
             </button>
             <button
-              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:text-emerald-400"
+              class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200 dark:hover:border-emerald-400 dark:hover:bg-[#171b24] dark:hover:text-emerald-400"
               @click="shortStore.setMockProfile({ kind: 'normal_board', resistance_ohm: 33 })"
             >
               <span>33Ω 正常板卡</span>
@@ -484,7 +484,7 @@ function fmtTimeSec(ms: number) {
                   class="inline-flex h-4 items-center rounded px-1.5 font-medium transition"
                   :class="
                     mcpLogFilter === 'all'
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                      ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
                       : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                   "
                   @click="mcpLogFilter = 'all'"
@@ -505,7 +505,7 @@ function fmtTimeSec(ms: number) {
               </div>
 
               <button
-                class="inline-flex h-5 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[10px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400"
+                class="inline-flex h-5 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[10px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
                 @click="
                   hexLog.open = false;
                   emit('open-settings', 'mcp');
