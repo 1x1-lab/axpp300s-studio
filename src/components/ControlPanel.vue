@@ -164,7 +164,7 @@ async function nudgeI(delta: number) {
 
 <template>
   <div
-    class="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-3.5 dark:border-zinc-800/90 dark:bg-[#111318]"
+    class="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111318]"
   >
     <!-- 标题栏 -->
     <div class="flex items-center justify-between gap-2">
@@ -173,7 +173,7 @@ async function nudgeI(delta: number) {
           精准参数设定
         </h3>
         <HelpTip
-          text="输入后按 Enter 或点「下发」生效防误触。VSET/ISET/OVP/OCP/DELAY/REV 需电源处于「数字或曲线界面」，OPP/OTP/输出开关全界面有效。协议不支持回读设定值，框内显示上次已确认下发的记录。"
+          text="电压范围 0~30.00V，电流范围 0~10.10A。输入后按 Enter 或点「下发」生效防误触。VSET/ISET/OVP/OCP/DELAY/REV 需电源处于「数字或曲线界面」，OPP/OTP/输出开关全界面有效。"
         />
       </div>
       <span class="font-mono-num text-[10px] tracking-wider text-zinc-400 uppercase">
@@ -183,7 +183,7 @@ async function nudgeI(delta: number) {
 
     <!-- 电压设定 -->
     <div
-      class="rounded-md border p-2.5 transition"
+      class="rounded-md border px-2.5 py-2 transition"
       :class="
         dirtyV
           ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-300 dark:bg-zinc-900/80'
@@ -191,20 +191,26 @@ async function nudgeI(delta: number) {
       "
     >
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0 leading-tight">
-          <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">设定电压 VSET</div>
-          <div v-if="dirtyV" class="mt-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-            按 Enter 下发
-          </div>
-          <div
-            v-else-if="shortStore.safety.ceiling_lock_enabled"
-            class="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+        <div class="flex min-w-0 items-center gap-1.5">
+          <span class="whitespace-nowrap text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            电压
+          </span>
+          <span class="font-mono-num text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+            VSET
+          </span>
+          <span
+            v-if="dirtyV"
+            class="rounded bg-amber-500/15 px-1 py-0.5 font-mono-num text-[9px] font-semibold text-amber-600 dark:text-amber-400"
           >
-            <Lock class="h-2.5 w-2.5" /> 上限 {{ maxVAllowed.toFixed(2) }}V
-          </div>
-          <div v-else class="mt-0.5 font-mono-num text-[10px] text-zinc-400 dark:text-zinc-500">
-            0 ~ 30.00 V
-          </div>
+            ENTER
+          </span>
+          <span
+            v-else-if="shortStore.safety.ceiling_lock_enabled"
+            class="inline-flex items-center gap-0.5 font-mono-num text-[10px] font-medium text-amber-700 dark:text-amber-400"
+            :title="`安全上限已锁 ≤ ${maxVAllowed.toFixed(2)}V`"
+          >
+            <Lock class="h-2.5 w-2.5" />{{ maxVAllowed.toFixed(1) }}V
+          </span>
         </div>
 
         <div class="flex shrink-0 items-center gap-1.5">
@@ -214,20 +220,21 @@ async function nudgeI(delta: number) {
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-8 w-24 rounded-md border border-zinc-300 bg-white pr-6 pl-2 text-right font-mono-num text-sm font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
+              :title="`设定电压范围 0.00 ~ ${maxVAllowed.toFixed(2)} V`"
+              class="h-7 w-[76px] rounded-md border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-[13px] font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxVAllowed, 2)"
               @input="onInputGuarded($event, 'v', maxVAllowed, 2)"
               @blur="onBlurFormatted('v', 0, maxVAllowed, 2)"
               @keydown.enter="submitV"
             />
-            <span class="pointer-events-none absolute right-2 font-mono-num text-[11px] font-medium text-zinc-400">
+            <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] font-medium text-zinc-400">
               V
             </span>
           </div>
           <button
             :disabled="!conn.status.connected"
-            class="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2.5 text-xs leading-none font-medium text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            class="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2 text-[11px] leading-none font-medium text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
             @click="submitV"
           >
             <Send class="h-3 w-3 shrink-0" />
@@ -236,11 +243,11 @@ async function nudgeI(delta: number) {
         </div>
       </div>
 
-      <div class="mt-2 grid grid-cols-6 gap-1">
+      <div class="mt-1.5 grid grid-cols-6 gap-1">
         <button
           v-for="d in [-1, -0.1, -0.01, 0.01, 0.1, 1]"
           :key="d"
-          class="rounded border border-zinc-200 bg-white py-1 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          class="h-6 rounded border border-zinc-200 bg-white font-mono-num text-[10.5px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
           @click="nudgeV(d)"
         >
           {{ d > 0 ? `+${d}` : d }}
@@ -250,7 +257,7 @@ async function nudgeI(delta: number) {
 
     <!-- 电流设定 -->
     <div
-      class="rounded-md border p-2.5 transition"
+      class="rounded-md border px-2.5 py-2 transition"
       :class="
         dirtyI
           ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-300 dark:bg-zinc-900/80'
@@ -258,20 +265,26 @@ async function nudgeI(delta: number) {
       "
     >
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0 leading-tight">
-          <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">设定电流 ISET</div>
-          <div v-if="dirtyI" class="mt-0.5 text-[10px] font-medium text-amber-600 dark:text-amber-400">
-            按 Enter 下发
-          </div>
-          <div
-            v-else-if="shortStore.safety.ceiling_lock_enabled"
-            class="mt-0.5 flex items-center gap-1 text-[10px] font-medium text-amber-700 dark:text-amber-400"
+        <div class="flex min-w-0 items-center gap-1.5">
+          <span class="whitespace-nowrap text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+            电流
+          </span>
+          <span class="font-mono-num text-[10px] font-medium text-zinc-400 dark:text-zinc-500">
+            ISET
+          </span>
+          <span
+            v-if="dirtyI"
+            class="rounded bg-amber-500/15 px-1 py-0.5 font-mono-num text-[9px] font-semibold text-amber-600 dark:text-amber-400"
           >
-            <Lock class="h-2.5 w-2.5" /> 上限 {{ maxIAllowed.toFixed(2) }}A
-          </div>
-          <div v-else class="mt-0.5 font-mono-num text-[10px] text-zinc-400 dark:text-zinc-500">
-            0 ~ 10.10 A
-          </div>
+            ENTER
+          </span>
+          <span
+            v-else-if="shortStore.safety.ceiling_lock_enabled"
+            class="inline-flex items-center gap-0.5 font-mono-num text-[10px] font-medium text-amber-700 dark:text-amber-400"
+            :title="`安全上限已锁 ≤ ${maxIAllowed.toFixed(2)}A`"
+          >
+            <Lock class="h-2.5 w-2.5" />{{ maxIAllowed.toFixed(1) }}A
+          </span>
         </div>
 
         <div class="flex shrink-0 items-center gap-1.5">
@@ -281,20 +294,21 @@ async function nudgeI(delta: number) {
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-8 w-24 rounded-md border border-zinc-300 bg-white pr-6 pl-2 text-right font-mono-num text-sm font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
+              :title="`设定电流范围 0.00 ~ ${maxIAllowed.toFixed(2)} A`"
+              class="h-7 w-[76px] rounded-md border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-[13px] font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxIAllowed, 2)"
               @input="onInputGuarded($event, 'i', maxIAllowed, 2)"
               @blur="onBlurFormatted('i', 0, maxIAllowed, 2)"
               @keydown.enter="submitI"
             />
-            <span class="pointer-events-none absolute right-2 font-mono-num text-[11px] font-medium text-zinc-400">
+            <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] font-medium text-zinc-400">
               A
             </span>
           </div>
           <button
             :disabled="!conn.status.connected"
-            class="inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2.5 text-xs leading-none font-medium text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            class="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2 text-[11px] leading-none font-medium text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
             @click="submitI"
           >
             <Send class="h-3 w-3 shrink-0" />
@@ -303,11 +317,11 @@ async function nudgeI(delta: number) {
         </div>
       </div>
 
-      <div class="mt-2 grid grid-cols-6 gap-1">
+      <div class="mt-1.5 grid grid-cols-6 gap-1">
         <button
           v-for="d in [-0.5, -0.1, -0.05, 0.05, 0.1, 0.5]"
           :key="d"
-          class="rounded border border-zinc-200 bg-white py-1 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          class="h-6 rounded border border-zinc-200 bg-white font-mono-num text-[10.5px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
           @click="nudgeI(d)"
         >
           {{ d > 0 ? `+${d}` : d }}
@@ -318,7 +332,7 @@ async function nudgeI(delta: number) {
     <!-- 硬件保护与定时（折叠区） -->
     <div class="rounded-md border border-zinc-200 dark:border-zinc-800">
       <button
-        class="flex w-full items-center justify-between px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
+        class="flex h-8 w-full items-center justify-between px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/40"
         @click="showAdvanced = !showAdvanced"
       >
         <span class="flex items-center gap-1.5">
@@ -336,17 +350,18 @@ async function nudgeI(delta: number) {
 
       <div
         v-if="showAdvanced"
-        class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-zinc-200 p-2.5 text-xs dark:border-zinc-800"
+        class="grid grid-cols-2 gap-x-2 gap-y-1.5 border-t border-zinc-200 p-2 text-xs dark:border-zinc-800"
       >
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">OVP(V)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">OVP</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftOvp"
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="过压保护 OVP (V)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 30.5, 2)"
               @input="onInputGuarded($event, 'ovp', 30.5, 2)"
@@ -354,23 +369,24 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setOvpV(Number(formatFinalString(draftOvp, 0, 30.5, 2)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">OCP(A)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">OCP</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftOcp"
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="过流保护 OCP (A)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 10.5, 2)"
               @input="onInputGuarded($event, 'ocp', 10.5, 2)"
@@ -378,23 +394,24 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setOcpA(Number(formatFinalString(draftOcp, 0, 10.5, 2)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">OPP(W)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">OPP</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftOpp"
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="过功率保护 OPP (W)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 310, 0)"
               @input="onInputGuarded($event, 'opp', 310, 0)"
@@ -402,23 +419,24 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setOppW(Number(formatFinalString(draftOpp, 10, 310, 0)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">OTP(℃)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">OTP</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftOtp"
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="过温保护 OTP (℃)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 100, 0)"
               @input="onInputGuarded($event, 'otp', 100, 0)"
@@ -426,23 +444,24 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setOtpC(Number(formatFinalString(draftOtp, 60, 100, 0)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">DELAY(s)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">DELAY</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftDelay"
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="延时输出 DELAY (s)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 9999, 0)"
               @input="onInputGuarded($event, 'delay', 9999, 0)"
@@ -450,23 +469,24 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setDelayS(Number(formatFinalString(draftDelay, 0, 9999, 0)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
-          <label class="font-mono-num text-[11px] text-zinc-500">REV(s)</label>
+        <div class="flex items-center justify-between gap-1">
+          <label class="font-mono-num text-[10.5px] text-zinc-500">REV</label>
           <div class="flex items-center gap-1">
             <input
               :value="draftRev"
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-20 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
+              title="翻转周期 REV (s)"
+              class="h-6 w-[56px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-[11px] text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 9999, 0)"
               @input="onInputGuarded($event, 'rev', 9999, 0)"
@@ -474,10 +494,10 @@ async function nudgeI(delta: number) {
             />
             <button
               :disabled="!conn.status.connected"
-              class="h-7 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+              class="inline-flex h-6 items-center justify-center rounded border border-zinc-300 bg-white px-1.5 text-[10.5px] font-medium text-zinc-700 hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-200 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
               @click="ctrl.setRevS(Number(formatFinalString(draftRev, 0, 9999, 0)))"
             >
-              设
+              <span>设</span>
             </button>
           </div>
         </div>

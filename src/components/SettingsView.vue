@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Activity,
   AlertTriangle,
   Bot,
   Check,
@@ -69,6 +70,12 @@ const themeOptions: { mode: ThemeMode; label: string; desc: string }[] = [
   { mode: "system", label: "跟随系统", desc: "自动同步 Windows 深浅模式" },
   { mode: "light", label: "浅色模式", desc: "高对比亮色仪表台" },
   { mode: "dark", label: "深色模式", desc: "暗室/热成像低眩光主题" },
+];
+
+const pollRateOptions: { hz: number; period: string; title: string; desc: string }[] = [
+  { hz: 5, period: "200ms", title: "5 Hz · 低负载", desc: "串口占用最低，适合 9600 低波特率或长时间监控" },
+  { hz: 10, period: "100ms", title: "10 Hz · 推荐", desc: "默认均衡档，日常上电调试与曲线刷新流畅稳定" },
+  { hz: 20, period: "50ms", title: "20 Hz · 高速", desc: "高密度采样，适合 115200 捕获瞬态冲击与脉冲烧机" },
 ];
 
 // ==================== 1. 软件安全护栏草稿 ====================
@@ -617,8 +624,8 @@ const navItems = computed(() => [
   },
   {
     id: "general" as SettingsSection,
-    title: "外观与提示音",
-    subtitle: `${themeStore.mode === "system" ? "跟随系统" : themeStore.mode === "dark" ? "深色" : "浅色"} · ${tel.muted ? "静音" : "提示音开"}`,
+    title: "外观与常规",
+    subtitle: `${themeStore.mode === "system" ? "跟随系统" : themeStore.mode === "dark" ? "深色" : "浅色"} · ${conn.status.poll_hz}Hz · ${tel.muted ? "静音" : "提示音"}`,
     dot: "bg-zinc-300 dark:bg-zinc-700",
     dirty: false,
   },
@@ -1881,6 +1888,73 @@ const navItems = computed(() => [
             >
               <Volume2 class="h-3.5 w-3.5 text-red-500" />
               <span>试听：异常强告警</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 下方通栏：遥测轮询采样频率 (0xFF) -->
+        <div
+          class="col-span-12 flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4 dark:border-zinc-800/90 dark:bg-[#111318]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <Activity class="h-4 w-4 text-zinc-500 dark:text-zinc-400" />
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h2 class="text-xs font-semibold tracking-[0.06em] text-zinc-900 uppercase dark:text-zinc-100">
+                    遥测采样频率 (0xFF)
+                  </h2>
+                  <HelpTip
+                    text="控制上位机定时向电源发送 0xFF 状态查询帧的频率，直接决定实时数显、波形刷新密度与短路解除检测响应速度。"
+                  />
+                </div>
+                <p class="mt-0.5 text-[11px] text-zinc-500">
+                  按所选频率轮询电压、电流、功率、温度与 CV/CC 状态，连接串口后即时生效
+                </p>
+              </div>
+            </div>
+            <span
+              class="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono-num text-[10px] font-semibold text-zinc-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300"
+            >
+              {{ conn.status.poll_hz }} Hz
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              v-for="opt in pollRateOptions"
+              :key="opt.hz"
+              class="flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition"
+              :class="
+                conn.status.poll_hz === opt.hz
+                  ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
+                  : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600'
+              "
+              @click="conn.setPollHz(opt.hz)"
+            >
+              <div class="flex w-full items-center justify-between gap-2 text-xs font-semibold">
+                <span class="font-mono-num">{{ opt.title }}</span>
+                <span
+                  class="rounded px-1.5 py-0.5 font-mono-num text-[10px]"
+                  :class="
+                    conn.status.poll_hz === opt.hz
+                      ? 'bg-white/15 text-zinc-100 dark:bg-zinc-950/15 dark:text-zinc-950'
+                      : 'bg-zinc-200/70 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
+                  "
+                >
+                  {{ opt.period }}
+                </span>
+              </div>
+              <div
+                class="text-[10px] leading-snug"
+                :class="
+                  conn.status.poll_hz === opt.hz
+                    ? 'text-zinc-300 dark:text-zinc-600'
+                    : 'text-zinc-400 dark:text-zinc-500'
+                "
+              >
+                {{ opt.desc }}
+              </div>
             </button>
           </div>
         </div>

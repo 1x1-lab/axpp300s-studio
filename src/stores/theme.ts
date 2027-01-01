@@ -52,7 +52,13 @@ export const useThemeStore = defineStore("theme", () => {
     isDark,
     (dark) => {
       if (typeof document !== "undefined") {
-        document.documentElement.classList.toggle("dark", dark);
+        const root = document.documentElement;
+        root.classList.add("theme-switching");
+        root.classList.toggle("dark", dark);
+        void root.offsetHeight;
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
       }
     },
     { immediate: true }

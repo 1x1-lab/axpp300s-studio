@@ -11,6 +11,13 @@ html:not(.dark) {
   color-scheme: light;
 }
 
+/* 切换深浅主题当帧禁用颜色过渡，杜绝部分卡片短暂半黑半白残影 */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;

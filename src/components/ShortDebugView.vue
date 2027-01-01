@@ -70,10 +70,10 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
       />
       <span class="truncate font-mono-num text-[11px] font-medium">
         <template v-if="shortStore.safety.ceiling_lock_enabled">
-          安全护栏已锁定：≤{{ maxV.toFixed(2) }}V / ≤{{ maxI.toFixed(2) }}A
+          上限锁 ≤{{ maxV.toFixed(2) }}V / ≤{{ maxI.toFixed(1) }}A
         </template>
         <template v-else>
-          安全护栏未锁定（全量程 30.00V / 10.10A）
+          护栏未锁 · 30V / 10.1A
         </template>
       </span>
     </div>
@@ -85,7 +85,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
 
   <!-- 实时短路阻抗诊断卡 -->
   <div
-    class="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-3.5 dark:border-zinc-800/90 dark:bg-[#111318]"
+    class="flex flex-col gap-1.5 rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111318]"
   >
     <div class="flex items-center justify-between gap-2">
       <span class="text-xs font-semibold tracking-[0.06em] text-zinc-900 uppercase dark:text-zinc-100">
@@ -132,7 +132,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
 
   <!-- 核心功能卡：烧机故障注入（阶梯 / 脉冲 / 缓升） -->
   <div
-    class="flex flex-col gap-2.5 rounded-lg border border-zinc-200 bg-white p-3.5 dark:border-zinc-800/90 dark:bg-[#111318]"
+    class="flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111318]"
   >
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
@@ -194,16 +194,13 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
 
     <!-- 公共注入电压基准框 -->
     <div
-      class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/60 p-2.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+      class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/60 px-2.5 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
     >
-      <div class="leading-tight">
-        <div class="flex items-center gap-1 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-          <span>注入安全电压</span>
-          <HelpTip text="建议不超过待测电源轨额定耐压，查死短路常用 1.0V 起步。" />
-        </div>
-        <div class="mt-0.5 font-mono-num text-[10px] text-zinc-400 dark:text-zinc-500">
-          MAX {{ maxV.toFixed(2) }}V / {{ maxI.toFixed(2) }}A
-        </div>
+      <div class="flex items-center gap-1.5">
+        <span class="whitespace-nowrap text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          注入电压
+        </span>
+        <HelpTip :text="`建议不超过待测电源轨额定耐压，查死短路常用 1.0V 起步。当前上限 ${maxV.toFixed(2)}V / ${maxI.toFixed(2)}A。`" />
       </div>
 
       <div class="relative flex items-center">
@@ -212,13 +209,13 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-8 w-24 rounded-md border border-zinc-300 bg-white pr-6 pl-2 text-right font-mono-num text-sm font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
+          class="h-7 w-[76px] rounded-md border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-[13px] font-semibold text-zinc-950 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, maxV, 2)"
           @input="applyGuarded($event, maxV, 2, (v) => (shortStore.injectVoltageV = v))"
           @blur="shortStore.injectVoltageV = formatFinalNumber($event, 0.1, maxV, 2)"
         />
-        <span class="pointer-events-none absolute right-2 font-mono-num text-[11px] font-medium text-zinc-400">
+        <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] font-medium text-zinc-400">
           V
         </span>
       </div>
@@ -279,11 +276,11 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     </div>
 
     <!-- Tab B: 脉冲烧机 -->
-    <div v-if="modeTab === 'pulse'" class="space-y-2.5">
+    <div v-if="modeTab === 'pulse'" class="space-y-2">
       <div
-        class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-md border border-zinc-200 bg-zinc-50/60 p-2.5 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">脉冲电流</label>
           <div class="relative flex items-center">
             <input
@@ -291,7 +288,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.injectCurrentA = v))"
@@ -301,7 +298,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">循环轮数</label>
           <div class="relative flex items-center">
             <input
@@ -310,7 +307,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               inputmode="numeric"
               autocomplete="off"
               title="0 表示持续脉冲直到手动停止"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 500, 0)"
               @input="applyGuarded($event, 500, 0, (v) => (shortStore.pulseMaxCycles = v))"
@@ -320,7 +317,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">导通时长</label>
           <div class="relative flex items-center">
             <input
@@ -328,17 +325,17 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-6 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 15000, 0)"
               @input="applyGuarded($event, 15000, 0, (v) => (shortStore.pulseOnMs = v))"
               @blur="shortStore.pulseOnMs = formatFinalNumber($event, 200, 15000, 0)"
             />
-            <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] text-zinc-400">ms</span>
+            <span class="pointer-events-none absolute right-1 font-mono-num text-[9.5px] text-zinc-400">ms</span>
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">休止冷却</label>
           <div class="relative flex items-center">
             <input
@@ -346,13 +343,13 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-6 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 30000, 0)"
               @input="applyGuarded($event, 30000, 0, (v) => (shortStore.pulseOffMs = v))"
               @blur="shortStore.pulseOffMs = formatFinalNumber($event, 200, 30000, 0)"
             />
-            <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] text-zinc-400">ms</span>
+            <span class="pointer-events-none absolute right-1 font-mono-num text-[9.5px] text-zinc-400">ms</span>
           </div>
         </div>
       </div>
@@ -396,11 +393,11 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     </div>
 
     <!-- Tab C: 自动安全缓升 -->
-    <div v-if="modeTab === 'ramp'" class="space-y-2.5">
+    <div v-if="modeTab === 'ramp'" class="space-y-2">
       <div
-        class="grid grid-cols-2 gap-x-3 gap-y-2 rounded-md border border-zinc-200 bg-zinc-50/60 p-2.5 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">起始电流</label>
           <div class="relative flex items-center">
             <input
@@ -408,7 +405,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampStartA = v))"
@@ -418,7 +415,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">最高电流</label>
           <div class="relative flex items-center">
             <input
@@ -426,7 +423,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampEndA = v))"
@@ -436,7 +433,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">单步增量</label>
           <div class="relative flex items-center">
             <input
@@ -444,7 +441,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampStepA = v))"
@@ -454,7 +451,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           </div>
         </div>
 
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
           <label class="text-[11px] text-zinc-500">步进间隔</label>
           <div class="relative flex items-center">
             <input
@@ -462,18 +459,18 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-6 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 30000, 0)"
               @input="applyGuarded($event, 30000, 0, (v) => (shortStore.rampIntervalMs = v))"
               @blur="shortStore.rampIntervalMs = formatFinalNumber($event, 300, 30000, 0)"
             />
-            <span class="pointer-events-none absolute right-1.5 font-mono-num text-[10px] text-zinc-400">ms</span>
+            <span class="pointer-events-none absolute right-1 font-mono-num text-[9.5px] text-zinc-400">ms</span>
           </div>
         </div>
 
         <div class="col-span-2 flex items-center justify-between gap-1.5">
-          <label class="text-[11px] text-zinc-500">目标停靠功率（达此热功率自动保持）</label>
+          <label class="text-[11px] text-zinc-500">目标停靠功率（达此自动保持）</label>
           <div class="relative flex items-center">
             <input
               :value="shortStore.rampStopPowerW ?? 0"
@@ -481,7 +478,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               inputmode="decimal"
               autocomplete="off"
               placeholder="1.5"
-              class="h-7 w-22 rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 310, 2)"
               @input="applyGuarded($event, 310, 2, (v) => (shortStore.rampStopPowerW = v))"

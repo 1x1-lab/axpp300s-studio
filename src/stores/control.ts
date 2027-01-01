@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { audioAlert } from "../services/audioAlert";
-import { tauriApi } from "../services/tauriApi";
+import { isTauriEnv, tauriApi } from "../services/tauriApi";
 import type {
   ConnectSyncSettings,
   HwGuardPatch,
@@ -22,6 +22,15 @@ export interface ShadowPreviewItem {
   rawMa?: number;
 }
 
+const FALLBACK_PREVIEW_PRESETS: LocalPreset[] = [
+  { id: "core-1v2", name: "1.2V Core 试探", tag: "限流", voltage_mv: 1200, current_ma: 100, ovp_mv: 1350, ocp_ma: 250 },
+  { id: "io-1v8", name: "1.8V IO 试探", tag: "限流", voltage_mv: 1800, current_ma: 100, ovp_mv: 2000, ocp_ma: 250 },
+  { id: "mcu-3v3", name: "3.3V MCU 上电", tag: "常用", voltage_mv: 3300, current_ma: 150, ovp_mv: 3600, ocp_ma: 350 },
+  { id: "usb-5v", name: "5.0V USB 试探", tag: "常用", voltage_mv: 5000, current_ma: 300, ovp_mv: 5500, ocp_ma: 600 },
+  { id: "rail-12v", name: "12V 电源轨试探", tag: "常用", voltage_mv: 12000, current_ma: 300, ovp_mv: 13000, ocp_ma: 600 },
+  { id: "short-1v-1a", name: "1.0V/1A 烧机入门", tag: "烧机", voltage_mv: 1000, current_ma: 1000, ovp_mv: 1200, ocp_ma: 3000 },
+];
+
 export const useControlStore = defineStore("control", () => {
   const shadow = ref<ShadowSettings>({
     vset_mv: null,
@@ -36,7 +45,7 @@ export const useControlStore = defineStore("control", () => {
     hw_groups: [],
   });
 
-  const presets = ref<LocalPreset[]>([]);
+  const presets = ref<LocalPreset[]>(isTauriEnv() ? [] : [...FALLBACK_PREVIEW_PRESETS]);
   const connectSync = ref<ConnectSyncSettings>({
     sync_on_connect: true,
     confirm_before_sync: true,
@@ -353,6 +362,11 @@ export const useControlStore = defineStore("control", () => {
   }
 
   async function savePresets(next: LocalPreset[]) {
+    if (!isTauriEnv()) {
+      presets.value = next;
+      notify("本地预设库已更新（预览）", "ok");
+      return;
+    }
     try {
       presets.value = await tauriApi.saveLocalPresets(next);
       notify("本地预设库已保存", "ok");

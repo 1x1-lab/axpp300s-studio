@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  Activity,
   Bot,
   Maximize2,
   Minimize2,
@@ -15,11 +14,13 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-vue-next";
+import { computed } from "vue";
 import { COMMON_BAUDS, useConnectionStore } from "../stores/connection";
 import { useControlStore } from "../stores/control";
 import { useMcpStore } from "../stores/mcp";
 import { useTelemetryStore } from "../stores/telemetry";
 import type { ThemeMode } from "../types/power";
+import UiSelect, { type UiSelectOption } from "./UiSelect.vue";
 
 const props = defineProps<{
   themeMode: ThemeMode;
@@ -38,6 +39,20 @@ const conn = useConnectionStore();
 const tel = useTelemetryStore();
 const ctrl = useControlStore();
 const mcp = useMcpStore();
+
+const portOptions = computed<UiSelectOption[]>(() =>
+  conn.ports.map((p) => ({
+    value: p.port_name,
+    label: p.port_name,
+    badge: p.is_ch340 ? "CH340" : undefined,
+    sublabel: p.description || undefined,
+  }))
+);
+
+const baudOptions: UiSelectOption[] = COMMON_BAUDS.map((b) => ({
+  value: b,
+  label: String(b),
+}));
 
 async function handleProbe() {
   const baud = await conn.probeBaud();
@@ -81,16 +96,17 @@ async function handleConnectToggle() {
       <div class="h-5 w-px shrink-0 bg-zinc-200 dark:bg-zinc-800" />
 
       <div class="flex items-center gap-1.5">
-        <select
-          v-model="conn.selectedPort"
+        <UiSelect
+          :model-value="conn.selectedPort"
+          :options="portOptions"
+          placeholder="未检测到串口"
+          empty-text="未检测到可用串口，请检查 USB 线或点击刷新"
           :disabled="conn.status.connected && !conn.status.is_mock"
-          class="h-8 w-[170px] rounded-md border border-zinc-300 bg-white px-2 text-xs text-zinc-800 focus:border-zinc-900 focus:outline-none disabled:opacity-45 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:focus:border-zinc-400"
-        >
-          <option v-if="conn.ports.length === 0" value="">未检测到串口</option>
-          <option v-for="p in conn.ports" :key="p.port_name" :value="p.port_name">
-            {{ p.is_ch340 ? "★ " : "" }}{{ p.port_name }} · {{ p.description }}
-          </option>
-        </select>
+          mono
+          trigger-class="h-8 w-[166px] shrink-0"
+          :menu-min-width="240"
+          @update:model-value="(v) => (conn.selectedPort = String(v))"
+        />
 
         <button
           title="刷新串口列表"
@@ -101,13 +117,15 @@ async function handleConnectToggle() {
           <RefreshCw class="h-3.5 w-3.5" />
         </button>
 
-        <select
-          v-model.number="conn.selectedBaud"
+        <UiSelect
+          :model-value="conn.selectedBaud"
+          :options="baudOptions"
           :disabled="conn.status.connected && !conn.status.is_mock"
-          class="h-8 shrink-0 rounded-md border border-zinc-300 bg-white px-2 font-mono-num text-xs text-zinc-800 focus:border-zinc-900 focus:outline-none disabled:opacity-45 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:focus:border-zinc-400"
-        >
-          <option v-for="b in COMMON_BAUDS" :key="b" :value="b">{{ b }}</option>
-        </select>
+          mono
+          trigger-class="h-8 w-[88px] shrink-0"
+          title="串口波特率 (bps)"
+          @update:model-value="(v) => (conn.selectedBaud = Number(v))"
+        />
 
         <button
           title="自动向设备发送 0xFF 探测波特率"
@@ -136,24 +154,8 @@ async function handleConnectToggle() {
       </div>
     </div>
 
-    <!-- 右侧：采样率与桌面工具 -->
+    <!-- 右侧：桌面工具 -->
     <div class="flex shrink-0 items-center gap-1.5">
-      <div
-        class="flex h-8 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2 text-[11px] dark:border-zinc-700/80 dark:bg-[#13161d]"
-        title="0xFF 遥测采样频率"
-      >
-        <Activity class="h-3 w-3 text-zinc-400" />
-        <select
-          :value="conn.status.poll_hz"
-          class="bg-transparent font-mono-num text-xs text-zinc-700 focus:outline-none dark:text-zinc-300"
-          @change="conn.setPollHz(Number(($event.target as HTMLSelectElement).value))"
-        >
-          <option :value="5">5Hz</option>
-          <option :value="10">10Hz</option>
-          <option :value="20">20Hz</option>
-        </select>
-      </div>
-
       <button
         :title="tel.muted ? '已静音（点击开启提示音）' : '提示音开启（点击静音）'"
         class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white transition hover:border-zinc-400 dark:border-zinc-700/80 dark:bg-[#13161d] dark:hover:border-zinc-600"

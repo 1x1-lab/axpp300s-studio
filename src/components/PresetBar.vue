@@ -52,9 +52,9 @@ async function handleDelete(id: string) {
 
 <template>
   <div
-    class="rounded-lg border border-zinc-200 bg-white p-3.5 dark:border-zinc-800/90 dark:bg-[#111318]"
+    class="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800/90 dark:bg-[#111318]"
   >
-    <div class="mb-2.5 flex items-center justify-between">
+    <div class="mb-2 flex items-center justify-between">
       <div class="flex items-center gap-1.5">
         <h3 class="text-xs font-semibold tracking-[0.06em] text-zinc-900 uppercase dark:text-zinc-100">
           安全上电预设库
@@ -64,7 +64,7 @@ async function handleDelete(id: string) {
         />
       </div>
       <button
-        class="flex items-center gap-1 rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:text-white"
+        class="inline-flex h-6 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:text-white"
         @click="adding = !adding"
       >
         <BookmarkPlus class="h-3 w-3" />
@@ -75,7 +75,7 @@ async function handleDelete(id: string) {
     <!-- 新增表单 -->
     <div
       v-if="adding"
-      class="mb-3 grid grid-cols-3 gap-2 rounded-md border border-zinc-300 bg-zinc-50 p-2.5 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
+      class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
     >
       <input
         v-model="form.name"
@@ -87,120 +87,138 @@ async function handleDelete(id: string) {
         placeholder="标签，如 限流/烧机"
         class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
       />
-      <div class="flex items-center gap-1">
-        <span class="w-8 font-mono-num text-[10px] text-zinc-500">VSET</span>
+      <div class="flex items-center justify-between gap-1">
+        <span class="font-mono-num text-[10px] text-zinc-500">VSET</span>
         <input
           :value="form.voltageV"
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-18 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 30, 2)"
           @input="applyField($event, 30, (v) => (form.voltageV = v))"
           @blur="form.voltageV = formatFinalNumber($event, 0, 30, 2)"
         />
       </div>
-      <div class="flex items-center gap-1">
-        <span class="w-8 font-mono-num text-[10px] text-zinc-500">ISET</span>
+      <div class="flex items-center justify-between gap-1">
+        <span class="font-mono-num text-[10px] text-zinc-500">ISET</span>
         <input
           :value="form.currentA"
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-18 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 10.1, 2)"
           @input="applyField($event, 10.1, (v) => (form.currentA = v))"
           @blur="form.currentA = formatFinalNumber($event, 0, 10.1, 2)"
         />
       </div>
-      <div class="flex items-center gap-1">
-        <span class="w-8 font-mono-num text-[10px] text-zinc-500">OVP</span>
+      <div class="flex items-center justify-between gap-1">
+        <span class="font-mono-num text-[10px] text-zinc-500">OVP</span>
         <input
           :value="form.ovpV"
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-18 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 30.5, 2)"
           @input="applyField($event, 30.5, (v) => (form.ovpV = v))"
           @blur="form.ovpV = formatFinalNumber($event, 0, 30.5, 2)"
         />
       </div>
-      <div class="flex items-center gap-1">
-        <span class="w-8 font-mono-num text-[10px] text-zinc-500">OCP</span>
+      <div class="flex items-center justify-between gap-1">
+        <span class="font-mono-num text-[10px] text-zinc-500">OCP</span>
         <input
           :value="form.ocpA"
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-18 rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 10.5, 2)"
           @input="applyField($event, 10.5, (v) => (form.ocpA = v))"
           @blur="form.ocpA = formatFinalNumber($event, 0, 10.5, 2)"
         />
       </div>
-      <div class="col-span-3 flex justify-end">
+      <div class="col-span-2 flex justify-end pt-0.5">
         <button
-          class="rounded-md bg-zinc-900 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+          class="inline-flex h-7 items-center rounded-md bg-zinc-900 px-3 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
           @click="handleAdd"
         >
-          保存预设
+          <span>保存预设</span>
         </button>
       </div>
     </div>
 
-    <!-- 预设卡片网格 -->
-    <div class="grid grid-cols-2 gap-2">
+    <!-- 预设子卡片列表（单列紧凑双行，适配 312px 窄栏不截断、不换行） -->
+    <div
+      v-if="ctrl.presets.length === 0"
+      class="rounded-md border border-dashed border-zinc-200 py-4 text-center text-[11px] text-zinc-400 dark:border-zinc-800 dark:text-zinc-500"
+    >
+      暂无预设，点击右上角「新增」添加
+    </div>
+
+    <div v-else class="space-y-1.5">
       <div
         v-for="p in ctrl.presets"
         :key="p.id"
-        class="group relative flex flex-col justify-between rounded-md border border-zinc-200 bg-zinc-50/60 p-2.5 transition hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-zinc-600"
+        class="group flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/60 px-2.5 py-1.5 transition hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-zinc-600 dark:hover:bg-[#14171f]"
       >
-        <div class="flex items-start justify-between gap-1">
-          <div class="truncate text-xs font-medium text-zinc-800 dark:text-zinc-200">
-            {{ p.name }}
-          </div>
-          <div class="flex items-center gap-1">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
             <span
-              class="rounded px-1.5 py-0.5 text-[10px] font-medium"
+              class="truncate text-[11.5px] font-medium text-zinc-900 dark:text-zinc-100"
+              :title="p.name"
+            >
+              {{ p.name }}
+            </span>
+            <span
+              class="shrink-0 rounded px-1 py-0.5 text-[9.5px] leading-none font-medium"
               :class="
                 p.tag === '烧机'
                   ? 'bg-red-50 text-red-600 dark:bg-red-500/15 dark:text-red-400'
-                  : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+                  : p.tag === '限流'
+                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
+                    : 'bg-zinc-200/80 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
               "
             >
               {{ p.tag }}
             </span>
-            <button
-              title="删除预设"
-              class="hidden rounded p-0.5 text-zinc-400 hover:text-red-500 group-hover:block"
-              @click.stop="handleDelete(p.id)"
-            >
-              <Trash2 class="h-3 w-3" />
-            </button>
+          </div>
+
+          <div class="mt-0.5 flex items-center gap-2 font-mono-num text-[11px] leading-tight">
+            <span>
+              <span class="font-semibold text-zinc-950 dark:text-zinc-100">
+                {{ (p.voltage_mv / 1000).toFixed(2) }}V
+              </span>
+              <span class="mx-0.5 text-zinc-300 dark:text-zinc-700">/</span>
+              <span class="font-semibold text-blue-600 dark:text-sky-400">
+                {{ (p.current_ma / 1000).toFixed(2) }}A
+              </span>
+            </span>
+            <span class="truncate text-[10px] text-zinc-400 dark:text-zinc-500">
+              OVP {{ (p.ovp_mv / 1000).toFixed(1) }}V
+            </span>
           </div>
         </div>
 
-        <div class="mt-1.5 flex items-center justify-between">
-          <div class="font-mono-num text-xs">
-            <span class="font-semibold text-zinc-950 dark:text-zinc-100">
-              {{ (p.voltage_mv / 1000).toFixed(2) }}V
-            </span>
-            <span class="mx-1 text-zinc-300 dark:text-zinc-700">/</span>
-            <span class="font-semibold text-blue-600 dark:text-sky-400">
-              {{ (p.current_ma / 1000).toFixed(2) }}A
-            </span>
-          </div>
+        <div class="flex shrink-0 items-center gap-1">
+          <button
+            title="删除预设"
+            class="inline-flex h-6 w-6 items-center justify-center rounded text-zinc-400 opacity-0 transition group-hover:opacity-100 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-500/10 dark:hover:text-red-400"
+            @click.stop="handleDelete(p.id)"
+          >
+            <Trash2 class="h-3 w-3" />
+          </button>
           <button
             :disabled="!conn.status.connected || ctrl.busy"
-            class="flex items-center gap-0.5 rounded border border-zinc-300 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-zinc-900 hover:text-white disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+            class="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-zinc-900 hover:text-white active:scale-95 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
             @click="ctrl.applyPreset(p)"
           >
-            <Zap class="h-2.5 w-2.5" />
+            <Zap class="h-2.5 w-2.5 shrink-0" />
             <span>应用</span>
           </button>
         </div>

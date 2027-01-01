@@ -17,6 +17,12 @@ const formattedR = computed(() => {
   return tel.resistanceOhm.toFixed(2);
 });
 
+const formattedMinR = computed(() => {
+  if (tel.minResistanceOhm === null) return "---";
+  if (tel.minResistanceOhm >= 100) return `${tel.minResistanceOhm.toFixed(1)}Ω`;
+  return `${tel.minResistanceOhm.toFixed(2)}Ω`;
+});
+
 const rColorClass = computed(() => {
   const lvl = tel.shortDiagnosis.level;
   if (lvl === "dead_short") return "text-red-600 dark:text-red-400";
@@ -53,206 +59,195 @@ const tempHigh = computed(() => tel.tempC >= shortStore.safety.temp_warn_c);
 </script>
 
 <template>
-  <section class="space-y-2">
-    <!-- SpaceX 极简四联遥测数显（纯桌面四列） -->
-    <div class="grid grid-cols-4 gap-2.5">
-      <!-- VOUT -->
-      <div
-        class="rounded-lg border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800/90 dark:bg-[#111318]"
-      >
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
-            VOUT · 输出电压
-          </span>
-          <span class="font-mono-num text-[11px] text-zinc-400 dark:text-zinc-500">
-            SET {{ ctrl.shadow.vset_mv !== null ? (ctrl.shadow.vset_mv / 1000).toFixed(2) + "V" : "--" }}
-          </span>
-        </div>
-        <div class="mt-1.5 flex items-baseline justify-between">
-          <span
-            class="font-mono-num text-3xl font-semibold tracking-tight"
-            :class="tel.outputOn ? 'text-zinc-950 dark:text-zinc-50' : 'text-zinc-400 dark:text-zinc-600'"
-          >
-            {{ tel.voltageV.toFixed(3) }}
-          </span>
-          <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">V</span>
-        </div>
+  <!-- SpaceX 极简四联遥测数显（次级健康/能量/极值指标就近融入各卡微细脚栏，释放竖向空间） -->
+  <section class="grid grid-cols-4 gap-2.5">
+    <!-- VOUT + VIN / TEMP -->
+    <div
+      class="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 dark:border-zinc-800/90 dark:bg-[#111318]"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
+          VOUT · 输出电压
+        </span>
+        <span class="font-mono-num text-[10.5px] text-zinc-400 dark:text-zinc-500">
+          SET {{ ctrl.shadow.vset_mv !== null ? (ctrl.shadow.vset_mv / 1000).toFixed(2) + "V" : "--" }}
+        </span>
       </div>
 
-      <!-- IOUT -->
-      <div
-        class="rounded-lg border px-4 py-3 transition"
-        :class="
-          tel.outputOn && tel.mode === 'CC'
-            ? 'border-red-300 bg-white dark:border-red-500/50 dark:bg-[#111318]'
-            : 'border-zinc-200 bg-white dark:border-zinc-800/90 dark:bg-[#111318]'
-        "
-      >
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
-            IOUT · 输出电流
-          </span>
-          <span class="font-mono-num text-[11px] text-zinc-400 dark:text-zinc-500">
-            SET {{ ctrl.shadow.iset_ma !== null ? (ctrl.shadow.iset_ma / 1000).toFixed(2) + "A" : "--" }}
-          </span>
-        </div>
-        <div class="mt-1.5 flex items-baseline justify-between">
-          <span
-            class="font-mono-num text-3xl font-semibold tracking-tight"
-            :class="
-              !tel.outputOn
-                ? 'text-zinc-400 dark:text-zinc-600'
-                : tel.mode === 'CC'
-                  ? 'text-red-600 dark:text-red-400'
-                  : 'text-blue-600 dark:text-sky-400'
-            "
-          >
-            {{ tel.currentA.toFixed(3) }}
-          </span>
-          <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">A</span>
-        </div>
+      <div class="mt-1 flex items-baseline justify-between">
+        <span
+          class="font-mono-num text-[28px] leading-none font-semibold tracking-tight"
+          :class="tel.outputOn ? 'text-zinc-950 dark:text-zinc-50' : 'text-zinc-400 dark:text-zinc-600'"
+        >
+          {{ tel.voltageV.toFixed(3) }}
+        </span>
+        <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">V</span>
       </div>
 
-      <!-- POUT -->
       <div
-        class="rounded-lg border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800/90 dark:bg-[#111318]"
+        class="mt-1.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-1 font-mono-num text-[10.5px] dark:border-zinc-800/70"
       >
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
-            POUT · 发热功率
-          </span>
-          <span class="font-mono-num text-[11px] text-zinc-400 dark:text-zinc-500">
-            T+ {{ formattedDuration }}
-          </span>
-        </div>
-        <div class="mt-1.5 flex items-baseline justify-between">
+        <div class="flex items-center gap-1" title="电源输入电压 VIN">
+          <Zap class="h-3 w-3 shrink-0" :class="vinLow ? 'text-red-500' : 'text-zinc-400'" />
+          <span class="text-[9.5px] font-semibold tracking-wider text-zinc-400">VIN</span>
           <span
-            class="font-mono-num text-3xl font-semibold tracking-tight"
-            :class="tel.outputOn ? 'text-zinc-950 dark:text-zinc-50' : 'text-zinc-400 dark:text-zinc-600'"
+            class="font-semibold"
+            :class="vinLow ? 'text-red-600 dark:text-red-400' : 'text-zinc-700 dark:text-zinc-300'"
           >
-            {{ tel.powerW.toFixed(2) }}
+            {{ tel.inputVoltageV.toFixed(2) }}V
           </span>
-          <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">W</span>
         </div>
-      </div>
 
-      <!-- R_eq -->
-      <div class="rounded-lg border px-4 py-3 transition" :class="rCardClass">
-        <div class="flex items-center justify-between">
-          <span class="flex items-center gap-1 text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
-            R_EQ · 等效阻抗
-            <HelpTip :text="tel.shortDiagnosis.hint" />
-          </span>
-          <span class="truncate pl-2 text-[11px] font-medium" :class="rColorClass">
-            {{ tel.shortDiagnosis.label.split(" ")[0] }}
-          </span>
-        </div>
-        <div class="mt-1.5 flex items-baseline justify-between">
+        <div class="flex items-center gap-1" title="电源机身温度">
+          <Thermometer class="h-3 w-3 shrink-0" :class="tempHigh ? 'text-amber-500' : 'text-zinc-400'" />
           <span
-            class="font-mono-num text-3xl font-semibold tracking-tight"
-            :class="rColorClass"
+            class="font-semibold"
+            :class="tempHigh ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-700 dark:text-zinc-300'"
           >
-            {{ formattedR }}
-          </span>
-          <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">
-            {{ tel.resistanceOhm !== null && tel.outputOn ? "Ω" : "" }}
+            {{ tel.tempC.toFixed(1) }}℃
           </span>
         </div>
       </div>
     </div>
 
-    <!-- 次级健康与极值遥测条（左右均衡分布） -->
+    <!-- IOUT + PEAK I / mAh -->
     <div
-      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-1.5 text-xs dark:border-zinc-800/90 dark:bg-[#111318]"
+      class="rounded-lg border px-3.5 py-2 transition"
+      :class="
+        tel.outputOn && tel.mode === 'CC'
+          ? 'border-red-300 bg-white dark:border-red-500/50 dark:bg-[#111318]'
+          : 'border-zinc-200 bg-white dark:border-zinc-800/90 dark:bg-[#111318]'
+      "
     >
-      <!-- 左侧：电源本体健康与累计能量 -->
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-1.5">
-          <Zap class="h-3.5 w-3.5" :class="vinLow ? 'text-red-500' : 'text-zinc-400'" />
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">VIN</span>
-          <span
-            class="font-mono-num font-semibold"
-            :class="vinLow ? 'text-red-600 dark:text-red-400' : 'text-zinc-800 dark:text-zinc-200'"
-          >
-            {{ tel.inputVoltageV.toFixed(2) }} V
-          </span>
-        </div>
-
-        <div class="h-3 w-px bg-zinc-200 dark:bg-zinc-800" />
-
-        <div class="flex items-center gap-1.5">
-          <Thermometer class="h-3.5 w-3.5" :class="tempHigh ? 'text-amber-500' : 'text-zinc-400'" />
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">TEMP</span>
-          <span
-            class="font-mono-num font-semibold"
-            :class="tempHigh ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-800 dark:text-zinc-200'"
-          >
-            {{ tel.tempC.toFixed(1) }} ℃
-          </span>
-        </div>
-
-        <div class="h-3 w-px bg-zinc-200 dark:bg-zinc-800" />
-
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">ENERGY</span>
-          <span class="font-mono-num font-semibold text-zinc-800 dark:text-zinc-200">
-            {{ (tel.latest?.mah_acc ?? 0).toFixed(2) }} mAh
-          </span>
-          <span class="text-zinc-300 dark:text-zinc-700">·</span>
-          <span class="font-mono-num font-semibold text-zinc-800 dark:text-zinc-200">
-            {{ (tel.latest?.mwh_acc ?? 0).toFixed(2) }} mWh
-          </span>
-        </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
+          IOUT · 输出电流
+        </span>
+        <span class="font-mono-num text-[10.5px] text-zinc-400 dark:text-zinc-500">
+          SET {{ ctrl.shadow.iset_ma !== null ? (ctrl.shadow.iset_ma / 1000).toFixed(2) + "A" : "--" }}
+        </span>
       </div>
 
-      <!-- 右侧：本次调试极值捕获（抓上电冲击与瞬时短路） -->
-      <div class="flex flex-wrap items-center gap-4">
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">PEAK I</span>
-          <span class="font-mono-num font-semibold text-blue-600 dark:text-sky-400">
-            {{ tel.peakCurrentA.toFixed(3) }} A
+      <div class="mt-1 flex items-baseline justify-between">
+        <span
+          class="font-mono-num text-[28px] leading-none font-semibold tracking-tight"
+          :class="
+            !tel.outputOn
+              ? 'text-zinc-400 dark:text-zinc-600'
+              : tel.mode === 'CC'
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-blue-600 dark:text-sky-400'
+          "
+        >
+          {{ tel.currentA.toFixed(3) }}
+        </span>
+        <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">A</span>
+      </div>
+
+      <div
+        class="mt-1.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-1 font-mono-num text-[10.5px] dark:border-zinc-800/70"
+      >
+        <div class="flex items-center gap-1" title="本次调试峰值电流">
+          <span class="text-[9.5px] font-semibold tracking-wider text-zinc-400">PEAK</span>
+          <span class="font-semibold text-blue-600 dark:text-sky-400">
+            {{ tel.peakCurrentA.toFixed(3) }}A
           </span>
         </div>
 
-        <div class="h-3 w-px bg-zinc-200 dark:bg-zinc-800" />
+        <span class="font-medium text-zinc-600 dark:text-zinc-400" title="累计输出电量">
+          {{ (tel.latest?.mah_acc ?? 0).toFixed(2) }} mAh
+        </span>
+      </div>
+    </div>
 
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">PEAK P</span>
-          <span class="font-mono-num font-semibold text-zinc-800 dark:text-zinc-200">
-            {{ tel.peakPowerW.toFixed(2) }} W
+    <!-- POUT + PEAK P / mWh -->
+    <div
+      class="rounded-lg border border-zinc-200 bg-white px-3.5 py-2 dark:border-zinc-800/90 dark:bg-[#111318]"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
+          POUT · 发热功率
+        </span>
+        <span class="font-mono-num text-[10.5px] text-zinc-400 dark:text-zinc-500">
+          T+ {{ formattedDuration }}
+        </span>
+      </div>
+
+      <div class="mt-1 flex items-baseline justify-between">
+        <span
+          class="font-mono-num text-[28px] leading-none font-semibold tracking-tight"
+          :class="tel.outputOn ? 'text-zinc-950 dark:text-zinc-50' : 'text-zinc-400 dark:text-zinc-600'"
+        >
+          {{ tel.powerW.toFixed(2) }}
+        </span>
+        <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">W</span>
+      </div>
+
+      <div
+        class="mt-1.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-1 font-mono-num text-[10.5px] dark:border-zinc-800/70"
+      >
+        <div class="flex items-center gap-1" title="本次调试峰值功率">
+          <span class="text-[9.5px] font-semibold tracking-wider text-zinc-400">PEAK</span>
+          <span class="font-semibold text-zinc-700 dark:text-zinc-300">
+            {{ tel.peakPowerW.toFixed(2) }}W
           </span>
         </div>
 
-        <div class="h-3 w-px bg-zinc-200 dark:bg-zinc-800" />
+        <span class="font-medium text-zinc-600 dark:text-zinc-400" title="累计输出能量">
+          {{ (tel.latest?.mwh_acc ?? 0).toFixed(2) }} mWh
+        </span>
+      </div>
+    </div>
 
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-semibold tracking-wider text-zinc-400 uppercase">MIN R</span>
+    <!-- R_EQ + MIN R / 清零 -->
+    <div class="rounded-lg border px-3.5 py-2 transition" :class="rCardClass">
+      <div class="flex items-center justify-between gap-2">
+        <span class="flex items-center gap-1 text-[10px] font-semibold tracking-[0.12em] text-zinc-500 uppercase">
+          R_EQ · 等效阻抗
+          <HelpTip :text="tel.shortDiagnosis.hint" />
+        </span>
+        <span class="truncate pl-1 text-[10.5px] font-medium" :class="rColorClass">
+          {{ tel.shortDiagnosis.label.split(" ")[0] }}
+        </span>
+      </div>
+
+      <div class="mt-1 flex items-baseline justify-between">
+        <span
+          class="font-mono-num text-[28px] leading-none font-semibold tracking-tight"
+          :class="rColorClass"
+        >
+          {{ formattedR }}
+        </span>
+        <span class="font-mono-num text-xs font-medium text-zinc-400 dark:text-zinc-500">
+          {{ tel.resistanceOhm !== null && tel.outputOn ? "Ω" : "" }}
+        </span>
+      </div>
+
+      <div
+        class="mt-1.5 flex items-center justify-between gap-2 border-t border-zinc-100 pt-1 font-mono-num text-[10.5px] dark:border-zinc-800/70"
+      >
+        <div class="flex items-center gap-1" title="本次调试捕获最低阻抗">
+          <span class="text-[9.5px] font-semibold tracking-wider text-zinc-400">MIN</span>
           <span
-            class="font-mono-num font-semibold"
+            class="font-semibold"
             :class="
               tel.minResistanceOhm !== null && tel.minResistanceOhm < 1
                 ? 'text-red-600 dark:text-red-400'
                 : tel.minResistanceOhm !== null && tel.minResistanceOhm < 15
                   ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-zinc-800 dark:text-zinc-200'
+                  : 'text-zinc-700 dark:text-zinc-300'
             "
           >
-            {{
-              tel.minResistanceOhm === null
-                ? "---"
-                : tel.minResistanceOhm >= 100
-                  ? `${tel.minResistanceOhm.toFixed(1)} Ω`
-                  : `${tel.minResistanceOhm.toFixed(2)} Ω`
-            }}
+            {{ formattedMinR }}
           </span>
         </div>
 
         <button
-          title="清零电量累计与极值统计"
-          class="flex items-center gap-1 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 transition hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          title="清零累计电量 (mAh/mWh) 与极值 (PEAK I / PEAK P / MIN R)"
+          class="inline-flex h-4 items-center gap-1 rounded px-1 font-sans text-[10px] font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
           @click="tel.resetEnergy()"
         >
-          <RotateCcw class="h-2.5 w-2.5" />
+          <RotateCcw class="h-2.5 w-2.5 shrink-0" />
           <span>清零</span>
         </button>
       </div>

@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
           @click="activeTab = 'hw_presets'"
         >
           <ListChecks class="h-3.5 w-3.5" />
-          <span>本机 5 组预设</span>
+          <span>本机预设</span>
         </button>
 
         <button
@@ -328,34 +328,34 @@ onBeforeUnmount(() => {
       </div>
     </nav>
 
-    <!-- 主内容固定视口区：底部预留 28px 给收起态抽屉把手，展开抽屉时覆盖在上方不挤压页面 -->
-    <main class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-3 pb-10">
-      <div class="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col gap-3">
+    <!-- 主内容固定视口区：底部预留空间给收起态抽屉把手，展开抽屉时覆盖在上方不挤压页面 -->
+    <main class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pt-2.5 pb-9">
+      <div class="mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col gap-2.5">
         <!-- 主控与短路页均常驻实时大数显 -->
         <TelemetryReadout
           v-if="activeTab === 'dashboard' || activeTab === 'short'"
           class="shrink-0"
         />
 
-        <!-- 主控与短路调试共享完全一致的左 4 栏控制 + 右 8 栏固定波形架构，切换页签时波形纹丝不动 -->
+        <!-- 主控与短路调试共享固定 312px 紧凑左栏 + 右侧自适应实时波形，切换页签时波形纹丝不动 -->
         <div
           v-if="activeTab === 'dashboard' || activeTab === 'short'"
-          class="grid min-h-0 flex-1 grid-cols-12 gap-3 overflow-hidden"
+          class="flex min-h-0 flex-1 gap-2.5 overflow-hidden"
         >
-          <div class="col-span-4 flex min-h-0 flex-col gap-3 overflow-y-auto pr-1">
+          <div class="flex w-[312px] shrink-0 min-h-0 flex-col gap-2.5 overflow-y-auto pr-1">
             <template v-if="activeTab === 'dashboard'">
               <ControlPanel />
               <PresetBar />
             </template>
             <ShortDebugView v-else @open-settings="openSettings('safety')" />
           </div>
-          <div class="col-span-8 min-h-0 overflow-hidden">
+          <div class="min-w-0 flex-1 overflow-hidden">
             <RealtimeChart :dark-mode="themeStore.isDark" />
           </div>
         </div>
 
-        <!-- Tab 3: 本机 5 组预设 -->
-        <div v-else-if="activeTab === 'hw_presets'" class="min-h-0 flex-1 overflow-y-auto pr-1">
+        <!-- Tab 3: 本机预设 -->
+        <div v-else-if="activeTab === 'hw_presets'" class="min-h-0 flex-1 overflow-y-auto">
           <HardwarePresetsView />
         </div>
 
