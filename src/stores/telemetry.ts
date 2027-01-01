@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { computed, ref, shallowRef } from "vue";
+import { computed, ref, shallowRef, triggerRef } from "vue";
 import { audioAlert } from "../services/audioAlert";
 import { tauriApi } from "../services/tauriApi";
 import type { AlertEvent, TelemetryPacket } from "../types/power";
@@ -27,6 +27,7 @@ const MAX_POINTS = 18000; // 10Hz 下可连续缓存 30 分钟
 export const useTelemetryStore = defineStore("telemetry", () => {
   const latest = ref<TelemetryPacket | null>(null);
   const history = shallowRef<TelemetryPoint[]>([]);
+  const historyVersion = ref(0);
   const paused = ref(false);
   const alerts = ref<AlertEvent[]>([]);
   const floatingAlerts = ref<FloatingAlertItem[]>([]);
@@ -120,11 +121,14 @@ export const useTelemetryStore = defineStore("telemetry", () => {
       outputOn: pkt.output_on,
     };
 
-    const next = history.value.length >= MAX_POINTS
-      ? history.value.slice(history.value.length - MAX_POINTS + 1)
-      : history.value.slice();
-    next.push(pt);
-    history.value = next;
+    // 原地 O(1) 追加 + 批量裁剪，避免每帧 10/20Hz 对上万点执行 .slice() 全量数组拷贝导致 GC 掉帧
+    const arr = history.value;
+    arr.push(pt);
+    if (arr.length > MAX_POINTS + 512) {
+      arr.splice(0, arr.length - MAX_POINTS);
+    }
+    triggerRef(history);
+    historyVersion.value++;
   }
 
   function dismissFloatingAlert(id: number) {
@@ -179,6 +183,7 @@ export const useTelemetryStore = defineStore("telemetry", () => {
   function clearHistory() {
     history.value = [];
     startTimeMs.value = null;
+    historyVersion.value++;
   }
 
   function clearAlerts() {
@@ -233,6 +238,7 @@ export const useTelemetryStore = defineStore("telemetry", () => {
   return {
     latest,
     history,
+    historyVersion,
     paused,
     alerts,
     floatingAlerts,

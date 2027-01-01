@@ -129,13 +129,25 @@ function fmtTime(ms: number) {
 </template>
 
 <style scoped>
-.alert-slide-enter-active,
-.alert-slide-leave-active {
-  transition: all 0.2s ease;
+.alert-slide-enter-active {
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.alert-slide-enter-from,
+.alert-slide-leave-active {
+  transition:
+    opacity 0.16s ease-in,
+    transform 0.18s ease-in;
+}
+.alert-slide-move {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.alert-slide-enter-from {
+  opacity: 0;
+  transform: translateX(24px) scale(0.97);
+}
 .alert-slide-leave-to {
   opacity: 0;
-  transform: translateX(20px);
+  transform: translateX(20px) scale(0.97);
 }
 </style>

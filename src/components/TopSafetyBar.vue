@@ -111,7 +111,7 @@ async function handleConnectToggle() {
         <button
           title="刷新串口列表"
           :disabled="conn.status.connected && !conn.status.is_mock"
-          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-40 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-50 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-zinc-100"
           @click="conn.refreshPorts()"
         >
           <RefreshCw class="h-3.5 w-3.5" />
@@ -130,7 +130,7 @@ async function handleConnectToggle() {
         <button
           title="自动向设备发送 0xFF 探测波特率"
           :disabled="(conn.status.connected && !conn.status.is_mock) || conn.probing || !conn.selectedPort"
-          class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-40 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:text-white"
+          class="flex h-8 shrink-0 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-xs font-medium text-zinc-700 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-50 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-white"
           @click="handleProbe"
         >
           <Radar class="h-3.5 w-3.5" :class="{ 'animate-spin': conn.probing }" />
@@ -142,8 +142,8 @@ async function handleConnectToggle() {
           class="flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition disabled:opacity-35"
           :class="
             conn.status.connected && !conn.status.is_mock
-              ? 'border border-zinc-300 bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700'
-              : 'bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white'
+              ? 'border border-zinc-300 bg-zinc-100 text-zinc-800 enabled:hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:enabled:hover:bg-zinc-700'
+              : 'bg-zinc-900 text-white enabled:hover:bg-zinc-800 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
           "
           @click="handleConnectToggle"
         >
@@ -158,12 +158,14 @@ async function handleConnectToggle() {
     <div class="flex shrink-0 items-center gap-1.5">
       <button
         :title="tel.muted ? '已静音（点击开启提示音）' : '提示音开启（点击静音）'"
-        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white transition hover:border-zinc-400 dark:border-zinc-700/80 dark:bg-[#13161d] dark:hover:border-zinc-600"
-        :class="tel.muted ? 'text-zinc-400' : 'text-zinc-800 dark:text-zinc-200'"
+        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white transition hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:hover:border-zinc-600 dark:hover:bg-[#1c202a]"
+        :class="tel.muted ? 'text-zinc-400 dark:text-zinc-500 dark:hover:text-zinc-200' : 'text-zinc-800 dark:text-zinc-200 dark:hover:text-white'"
         @click="tel.toggleMute()"
       >
-        <VolumeX v-if="tel.muted" class="h-3.5 w-3.5" />
-        <Volume2 v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <VolumeX v-if="tel.muted" key="muted" class="h-3.5 w-3.5" />
+          <Volume2 v-else key="unmuted" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
 
       <button
@@ -178,10 +180,10 @@ async function handleConnectToggle() {
           props.inSettings
             ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-400 dark:bg-zinc-800/90 dark:text-zinc-100'
             : mcp.status.last_error
-              ? 'border-red-300 bg-red-50/70 text-red-700 hover:border-red-400 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-400'
+              ? 'border-red-300 bg-red-50/70 text-red-700 hover:border-red-400 hover:bg-red-50 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-400/70 dark:hover:bg-red-500/15'
               : mcp.status.running
-                ? 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:hover:border-zinc-600'
-                : 'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 hover:text-zinc-800 dark:border-zinc-800 dark:bg-[#13161d] dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:text-zinc-300'
+                ? 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white'
+                : 'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-800 dark:border-zinc-800 dark:bg-[#13161d] dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-zinc-300'
         "
         @click="emit('open-settings')"
       >
@@ -214,8 +216,8 @@ async function handleConnectToggle() {
         class="flex h-8 items-center gap-1 rounded-md border px-2.5 text-xs font-medium transition"
         :class="
           conn.miniHudOpen
-            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-            : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600'
+            ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-zinc-400/80 dark:bg-[#232a38] dark:text-white dark:hover:bg-[#2b3344]'
+            : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white'
         "
         @click="conn.toggleMiniHud()"
       >
@@ -225,12 +227,14 @@ async function handleConnectToggle() {
 
       <button
         :title="`主题：${props.themeLabel}（点击切换：跟随系统 / 浅色 / 深色）`"
-        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600"
+        class="flex h-8 w-8 items-center justify-center rounded-md border border-zinc-300 bg-white text-zinc-700 transition hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white"
         @click="emit('cycle-theme')"
       >
-        <Monitor v-if="props.themeMode === 'system'" class="h-3.5 w-3.5" />
-        <Sun v-else-if="props.themeMode === 'light'" class="h-3.5 w-3.5" />
-        <Moon v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <Monitor v-if="props.themeMode === 'system'" key="system" class="h-3.5 w-3.5" />
+          <Sun v-else-if="props.themeMode === 'light'" key="light" class="h-3.5 w-3.5" />
+          <Moon v-else key="dark" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
 
       <button
@@ -238,13 +242,15 @@ async function handleConnectToggle() {
         class="flex h-8 w-8 items-center justify-center rounded-md border transition"
         :class="
           props.isFullscreen
-            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-            : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600'
+            ? 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800 dark:border-zinc-400/80 dark:bg-[#232a38] dark:text-white dark:hover:bg-[#2b3344]'
+            : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white'
         "
         @click="emit('toggle-fullscreen')"
       >
-        <Minimize2 v-if="props.isFullscreen" class="h-3.5 w-3.5" />
-        <Maximize2 v-else class="h-3.5 w-3.5" />
+        <Transition name="icon-pop" mode="out-in">
+          <Minimize2 v-if="props.isFullscreen" key="fs-on" class="h-3.5 w-3.5" />
+          <Maximize2 v-else key="fs-off" class="h-3.5 w-3.5" />
+        </Transition>
       </button>
     </div>
   </header>

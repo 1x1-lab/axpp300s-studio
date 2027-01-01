@@ -143,6 +143,21 @@ export interface MockScenarioUpdate {
   input_voltage_v?: number;
 }
 
+export type ChartAuxChannel = "r" | "p" | "t";
+export type ChartYScaleMode = "zero" | "tight";
+export type ChartTrackLayout = "split" | "overlay";
+export type ChartWindowSec = 0 | 30 | 120 | 600;
+
+export interface ChartDisplaySettings {
+  window_sec: ChartWindowSec;
+  track_layout: ChartTrackLayout;
+  y_scale_mode: ChartYScaleMode;
+  show_aux_track: boolean;
+  aux_channel: ChartAuxChannel;
+  show_v: boolean;
+  show_i: boolean;
+}
+
 export interface ConnectSyncSettings {
   sync_on_connect: boolean;
   confirm_before_sync: boolean;
@@ -178,6 +193,7 @@ export interface AppSnapshot {
   injection: InjectionStatus;
   theme_mode: ThemeMode;
   connect_sync: ConnectSyncSettings;
+  chart_display?: ChartDisplaySettings | null;
 }
 
 export interface McpSettings {

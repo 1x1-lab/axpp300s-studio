@@ -25,7 +25,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* 统一修复 Windows 下中文 + SVG 图标在按钮中垂直偏心问题 */
+/* 统一修复 Windows 下按钮内文字与图标的垂直光学居中：
+   - Microsoft YaHei UI 中文在 Segoe UI 行盒内略偏下，微抬 -0.5px
+   - Cascadia Mono / Consolas 等宽英文数字因底部下沉区偏大视觉偏上，微降 +0.5px
+   - 开关滑块、圆点、纯布局容器 (.no-nudge) 保持 0 偏移 */
 button {
   line-height: 1 !important;
 }
@@ -42,8 +45,19 @@ button > span {
   transform: translateY(-0.5px);
 }
 
+button > span.font-mono-num,
+button.font-mono-num > span,
+button .mono-opt {
+  transform: translateY(0.5px);
+}
+
+button .cjk-opt {
+  transform: translateY(-0.5px);
+}
+
 button[role="switch"] > span,
-button > span.rounded-full {
+button > span.rounded-full,
+button > span.no-nudge {
   transform: none;
 }
 
@@ -53,7 +67,7 @@ button > span.rounded-full {
 }
 
 .font-mono-num {
-  font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", monospace;
+  font-family: "JetBrains Mono", "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -81,19 +95,175 @@ button > span.rounded-full {
   font-family: "JetBrains Mono", "Consolas", monospace !important;
 }
 
-.uplot .u-legend {
-  font-size: 11px;
-  height: 24px;
-  line-height: 24px;
-  padding: 0;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  font-variant-numeric: tabular-nums;
+.uplot .u-select {
+  background: rgba(24, 24, 27, 0.08) !important;
+  border-left: 1px solid rgba(24, 24, 27, 0.45);
+  border-right: 1px solid rgba(24, 24, 27, 0.45);
 }
 
-.uplot .u-select {
-  background: rgba(59, 130, 246, 0.14) !important;
-  border-left: 1px solid rgba(59, 130, 246, 0.75);
-  border-right: 1px solid rgba(59, 130, 246, 0.75);
+.dark .uplot .u-select {
+  background: rgba(56, 189, 248, 0.12) !important;
+  border-left: 1px solid rgba(56, 189, 248, 0.65);
+  border-right: 1px solid rgba(56, 189, 248, 0.65);
+}
+
+.uplot .u-cursor-x,
+.uplot .u-cursor-y {
+  border-color: rgba(113, 113, 122, 0.42) !important;
+}
+
+.dark .uplot .u-cursor-x,
+.dark .uplot .u-cursor-y {
+  border-color: rgba(161, 161, 170, 0.35) !important;
+}
+
+/* ==================== SpaceX 精密阻尼动效系统 ==================== */
+:root {
+  --ease-mission: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-modal: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. 主页签视图切换（工作台 / 本机预设 / 设置） */
+.view-fade-enter-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.view-fade-leave-active {
+  transition: opacity 0.1s ease-in, transform 0.1s ease-in;
+}
+.view-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 2. 左侧控制栏内容切换（主控 <-> 短路，右侧波形纹丝不动） */
+.rail-swap-enter-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.rail-swap-leave-active {
+  transition: opacity 0.09s ease-in, transform 0.09s ease-in;
+}
+.rail-swap-enter-from {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+.rail-swap-leave-to {
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+/* 3. 子面板 / 设置分组 / 抽屉内容切换 */
+.panel-fade-enter-active {
+  transition: opacity 0.16s var(--ease-mission), transform 0.18s var(--ease-mission);
+}
+.panel-fade-leave-active {
+  transition: opacity 0.09s ease-in, transform 0.09s ease-in;
+}
+.panel-fade-enter-from {
+  opacity: 0;
+  transform: translateY(5px);
+}
+.panel-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+/* 4. 模态弹窗（遮罩淡入 + 对话框精密缩放上浮） */
+.modal-pop-enter-active {
+  transition: opacity 0.18s ease-out;
+}
+.modal-pop-leave-active {
+  transition: opacity 0.14s ease-in;
+}
+.modal-pop-enter-from,
+.modal-pop-leave-to {
+  opacity: 0;
+}
+.modal-pop-enter-active .modal-panel {
+  transition: transform 0.22s var(--ease-modal), opacity 0.18s ease-out;
+}
+.modal-pop-leave-active .modal-panel {
+  transition: transform 0.14s ease-in, opacity 0.12s ease-in;
+}
+.modal-pop-enter-from .modal-panel {
+  opacity: 0;
+  transform: translateY(8px) scale(0.975);
+}
+.modal-pop-leave-to .modal-panel {
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+}
+
+/* 5. 平滑手风琴折叠容器（CSS Grid 0fr <-> 1fr 真高度过渡） */
+.collapse-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.22s var(--ease-mission),
+    opacity 0.18s ease-out;
+}
+.collapse-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.collapse-wrap > .collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* 6. 图标微动效（主题/静音/全屏切换） */
+.icon-pop-enter-active,
+.icon-pop-leave-active {
+  transition: opacity 0.14s var(--ease-mission), transform 0.16s var(--ease-mission);
+}
+.icon-pop-enter-from {
+  opacity: 0;
+  transform: scale(0.72) rotate(-18deg);
+}
+.icon-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.72) rotate(18deg);
+}
+
+/* 7. 列表项增删流畅补位 */
+.list-fade-enter-active,
+.list-fade-leave-active {
+  transition: opacity 0.18s var(--ease-mission), transform 0.2s var(--ease-mission);
+}
+.list-fade-move {
+  transition: transform 0.22s var(--ease-mission);
+}
+.list-fade-enter-from {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+.list-fade-leave-to {
+  opacity: 0;
+  transform: translateX(10px) scale(0.98);
+}
+
+/* 尊重系统减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .view-fade-enter-active,
+  .view-fade-leave-active,
+  .rail-swap-enter-active,
+  .rail-swap-leave-active,
+  .panel-fade-enter-active,
+  .panel-fade-leave-active,
+  .modal-pop-enter-active,
+  .modal-pop-leave-active,
+  .modal-pop-enter-active .modal-panel,
+  .modal-pop-leave-active .modal-panel,
+  .collapse-wrap,
+  .icon-pop-enter-active,
+  .icon-pop-leave-active,
+  .list-fade-enter-active,
+  .list-fade-leave-active,
+  .list-fade-move {
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -58,7 +58,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     class="flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs transition"
     :class="
       shortStore.safety.ceiling_lock_enabled
-        ? 'border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-400 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300'
+        ? 'border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-400 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:border-amber-400/70 dark:hover:bg-amber-500/15'
         : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-600'
     "
     @click="emit('open-settings')"
@@ -157,7 +157,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           class="inline-flex h-6 items-center gap-1 rounded px-2 font-medium transition"
           :class="
             modeTab === 'step'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
           "
           @click="modeTab = 'step'"
@@ -169,7 +169,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           class="inline-flex h-6 items-center gap-1 rounded px-2 font-medium transition"
           :class="
             modeTab === 'pulse'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
           "
           @click="modeTab = 'pulse'"
@@ -181,7 +181,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           class="inline-flex h-6 items-center gap-1 rounded px-2 font-medium transition"
           :class="
             modeTab === 'ramp'
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
           "
           @click="modeTab = 'ramp'"
@@ -221,62 +221,63 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
       </div>
     </div>
 
-    <!-- Tab A: 手动阶梯加流 -->
-    <div v-if="modeTab === 'step'" class="space-y-2">
+    <!-- Tab A/B/C: 手动阶梯 / 脉冲烧机 / 自动安全缓升 -->
+    <Transition name="panel-fade" mode="out-in">
+    <div v-if="modeTab === 'step'" key="step" class="space-y-2">
       <div class="grid grid-cols-4 gap-1.5">
         <button
           v-for="a in stepCurrents"
           :key="a"
           :disabled="!conn.status.connected || a > maxI"
-          class="rounded-md border py-1.5 font-mono-num text-xs font-semibold transition active:scale-95 disabled:opacity-30"
+          class="inline-flex h-7 items-center justify-center rounded-md border font-mono-num text-xs font-semibold transition active:scale-95 disabled:opacity-30"
           :class="
             Math.abs(shortStore.injectCurrentA - a) < 0.01
-              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-950'
-              : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600'
+              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#232a38] dark:text-zinc-50'
+              : 'border-zinc-200 bg-zinc-50 text-zinc-700 enabled:hover:border-zinc-400 enabled:hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#171b24]'
           "
           @click="shortStore.applyStepCurrent(a)"
         >
-          {{ a.toFixed(1) }}A
+          <span>{{ a.toFixed(1) }}A</span>
         </button>
       </div>
 
       <div class="grid grid-cols-5 items-center gap-1">
         <button
-          :disabled="!conn.status.connected"
-          class="rounded border border-zinc-200 bg-white py-1.5 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          :disabled="!conn.status.connected || shortStore.injectCurrentA <= 0.05 + 1e-9"
+          class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
           @click="shortStore.applyStepCurrent(shortStore.injectCurrentA - 0.5)"
         >
-          -0.5
+          <span>-0.5</span>
         </button>
         <button
-          :disabled="!conn.status.connected"
-          class="rounded border border-zinc-200 bg-white py-1.5 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          :disabled="!conn.status.connected || shortStore.injectCurrentA <= 0.05 + 1e-9"
+          class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
           @click="shortStore.applyStepCurrent(shortStore.injectCurrentA - 0.1)"
         >
-          -0.1
+          <span>-0.1</span>
         </button>
         <div class="text-center font-mono-num text-xs font-semibold text-zinc-900 dark:text-zinc-100">
           {{ shortStore.injectCurrentA.toFixed(2) }}A
         </div>
         <button
-          :disabled="!conn.status.connected"
-          class="rounded border border-zinc-200 bg-white py-1.5 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          :disabled="!conn.status.connected || shortStore.injectCurrentA >= maxI - 1e-9"
+          class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
           @click="shortStore.applyStepCurrent(shortStore.injectCurrentA + 0.1)"
         >
-          +0.1
+          <span>+0.1</span>
         </button>
         <button
-          :disabled="!conn.status.connected"
-          class="rounded border border-zinc-200 bg-white py-1.5 font-mono-num text-[11px] font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
+          :disabled="!conn.status.connected || shortStore.injectCurrentA >= maxI - 1e-9"
+          class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
           @click="shortStore.applyStepCurrent(shortStore.injectCurrentA + 0.5)"
         >
-          +0.5
+          <span>+0.5</span>
         </button>
       </div>
     </div>
 
     <!-- Tab B: 脉冲烧机 -->
-    <div v-if="modeTab === 'pulse'" class="space-y-2">
+    <div v-else-if="modeTab === 'pulse'" key="pulse" class="space-y-2">
       <div
         class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
@@ -288,7 +289,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.injectCurrentA = v))"
@@ -307,7 +308,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               inputmode="numeric"
               autocomplete="off"
               title="0 表示持续脉冲直到手动停止"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 500, 0)"
               @input="applyGuarded($event, 500, 0, (v) => (shortStore.pulseMaxCycles = v))"
@@ -325,7 +326,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 15000, 0)"
               @input="applyGuarded($event, 15000, 0, (v) => (shortStore.pulseOnMs = v))"
@@ -343,7 +344,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 30000, 0)"
               @input="applyGuarded($event, 30000, 0, (v) => (shortStore.pulseOffMs = v))"
@@ -375,7 +376,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
         <button
           v-if="!shortStore.injection.running"
           :disabled="!conn.status.connected"
-          class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+          class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 text-xs font-medium text-white enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
           @click="shortStore.startPulse()"
         >
           <Play class="h-3.5 w-3.5" />
@@ -393,7 +394,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
     </div>
 
     <!-- Tab C: 自动安全缓升 -->
-    <div v-if="modeTab === 'ramp'" class="space-y-2">
+    <div v-else key="ramp" class="space-y-2">
       <div
         class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
       >
@@ -405,7 +406,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampStartA = v))"
@@ -423,7 +424,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampEndA = v))"
@@ -441,7 +442,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, maxI, 2)"
               @input="applyGuarded($event, maxI, 2, (v) => (shortStore.rampStepA = v))"
@@ -459,7 +460,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-5 pl-1 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 30000, 0)"
               @input="applyGuarded($event, 30000, 0, (v) => (shortStore.rampIntervalMs = v))"
@@ -478,7 +479,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
               inputmode="decimal"
               autocomplete="off"
               placeholder="1.5"
-              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+              class="h-7 w-[68px] rounded border border-zinc-300 bg-white pr-4 pl-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
               @focus="rememberValidValue"
               @beforeinput="guardBeforeInput($event, 310, 2)"
               @input="applyGuarded($event, 310, 2, (v) => (shortStore.rampStopPowerW = v))"
@@ -497,7 +498,7 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
           <button
             v-if="!shortStore.injection.running"
             :disabled="!conn.status.connected"
-            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+            class="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 text-xs font-medium text-white enabled:hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
             @click="shortStore.startRamp()"
           >
             <TrendingUp class="h-3.5 w-3.5" />
@@ -520,5 +521,6 @@ function applyGuarded(e: Event, max: number, decimals: number, setter: (v: numbe
         </div>
       </div>
     </div>
+    </Transition>
   </div>
 </template>

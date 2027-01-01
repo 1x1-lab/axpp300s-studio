@@ -72,20 +72,21 @@ async function handleDelete(id: string) {
       </button>
     </div>
 
-    <!-- 新增表单 -->
-    <div
-      v-if="adding"
-      class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
-    >
+    <!-- 新增表单（平滑展开/收起） -->
+    <div class="collapse-wrap" :class="{ 'is-open': adding }">
+      <div class="collapse-inner">
+        <div
+          class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
+        >
       <input
         v-model="form.name"
         placeholder="名称，如 ESP32 3.3V"
-        class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+        class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
       />
       <input
         v-model="form.tag"
         placeholder="标签，如 限流/烧机"
-        class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+        class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
       />
       <div class="flex items-center justify-between gap-1">
         <span class="font-mono-num text-[10px] text-zinc-500">VSET</span>
@@ -94,7 +95,7 @@ async function handleDelete(id: string) {
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 30, 2)"
           @input="applyField($event, 30, (v) => (form.voltageV = v))"
@@ -108,7 +109,7 @@ async function handleDelete(id: string) {
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 10.1, 2)"
           @input="applyField($event, 10.1, (v) => (form.currentA = v))"
@@ -122,7 +123,7 @@ async function handleDelete(id: string) {
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 30.5, 2)"
           @input="applyField($event, 30.5, (v) => (form.ovpV = v))"
@@ -136,7 +137,7 @@ async function handleDelete(id: string) {
           type="text"
           inputmode="decimal"
           autocomplete="off"
-          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100"
+          class="h-7 w-[74px] rounded border border-zinc-300 bg-white px-1.5 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
           @focus="rememberValidValue"
           @beforeinput="guardBeforeInput($event, 10.5, 2)"
           @input="applyField($event, 10.5, (v) => (form.ocpA = v))"
@@ -145,11 +146,13 @@ async function handleDelete(id: string) {
       </div>
       <div class="col-span-2 flex justify-end pt-0.5">
         <button
-          class="inline-flex h-7 items-center rounded-md bg-zinc-900 px-3 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+          class="inline-flex h-7 items-center rounded-md bg-zinc-900 px-3 text-xs font-medium text-white hover:bg-zinc-700 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:hover:border-zinc-400 dark:hover:bg-[#333d52] dark:hover:text-white"
           @click="handleAdd"
         >
           <span>保存预设</span>
         </button>
+      </div>
+        </div>
       </div>
     </div>
 
@@ -161,7 +164,7 @@ async function handleDelete(id: string) {
       暂无预设，点击右上角「新增」添加
     </div>
 
-    <div v-else class="space-y-1.5">
+    <TransitionGroup v-else name="list-fade" tag="div" class="space-y-1.5">
       <div
         v-for="p in ctrl.presets"
         :key="p.id"
@@ -215,7 +218,7 @@ async function handleDelete(id: string) {
           </button>
           <button
             :disabled="!conn.status.connected || ctrl.busy"
-            class="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:bg-zinc-900 hover:text-white active:scale-95 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-100 dark:hover:bg-zinc-100 dark:hover:text-zinc-950"
+            class="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 transition enabled:hover:border-zinc-900 enabled:hover:bg-zinc-900 enabled:hover:text-white active:scale-95 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#283040] dark:enabled:hover:text-white"
             @click="ctrl.applyPreset(p)"
           >
             <Zap class="h-2.5 w-2.5 shrink-0" />
@@ -223,6 +226,6 @@ async function handleDelete(id: string) {
           </button>
         </div>
       </div>
-    </div>
+    </TransitionGroup>
   </div>
 </template>

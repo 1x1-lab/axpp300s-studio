@@ -150,22 +150,22 @@ onBeforeUnmount(() => {
       props.triggerClass,
       open
         ? 'border-zinc-900 bg-white text-zinc-950 dark:border-zinc-400 dark:bg-[#14171f] dark:text-zinc-100'
-        : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:hover:border-zinc-600',
+        : 'border-zinc-300 bg-white text-zinc-800 enabled:hover:border-zinc-400 enabled:hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#1c202a]',
     ]"
     @click="toggleOpen"
     @keydown="handleKeydown"
   >
-    <span class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-left">
+    <span class="no-nudge flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-left">
       <template v-if="selectedOption">
         <span
           class="shrink-0 truncate font-medium"
-          :class="props.mono ? 'font-mono-num' : ''"
+          :class="props.mono ? 'font-mono-num mono-opt' : 'cjk-opt'"
         >
           {{ selectedOption.label }}
         </span>
         <span
           v-if="selectedOption.badge"
-          class="shrink-0 rounded bg-emerald-50 px-1 py-0.5 font-mono-num text-[9px] leading-none font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
+          class="mono-opt shrink-0 rounded bg-emerald-50 px-1 py-0.5 font-mono-num text-[9px] leading-none font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
         >
           {{ selectedOption.badge }}
         </span>
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
           {{ selectedOption.sublabel }}
         </span>
       </template>
-      <span v-else class="truncate text-zinc-400 dark:text-zinc-500">
+      <span v-else class="cjk-opt truncate text-zinc-400 dark:text-zinc-500">
         {{ props.placeholder }}
       </span>
     </span>
@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
           class="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition"
           :class="
             opt.value === props.modelValue
-              ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
               : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800/80'
           "
           @click="selectOption(opt)"
@@ -219,7 +219,7 @@ onBeforeUnmount(() => {
           <div class="flex min-w-0 items-center gap-1.5">
             <span
               class="truncate font-medium"
-              :class="props.mono ? 'font-mono-num' : ''"
+              :class="props.mono ? 'font-mono-num mono-opt' : 'cjk-opt'"
             >
               {{ opt.label }}
             </span>
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
               class="shrink-0 rounded px-1 py-0.5 font-mono-num text-[9.5px] font-semibold"
               :class="
                 opt.value === props.modelValue
-                  ? 'bg-white/20 text-white dark:bg-zinc-950/15 dark:text-zinc-950'
+                  ? 'bg-white/20 text-white dark:bg-emerald-500/20 dark:text-emerald-300'
                   : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400'
               "
             >
@@ -239,7 +239,7 @@ onBeforeUnmount(() => {
               class="truncate text-[11px]"
               :class="
                 opt.value === props.modelValue
-                  ? 'text-zinc-300 dark:text-zinc-600'
+                  ? 'text-zinc-300 dark:text-zinc-400'
                   : 'text-zinc-400 dark:text-zinc-500'
               "
             >
@@ -257,13 +257,19 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.ui-select-pop-enter-active,
+.ui-select-pop-enter-active {
+  transition:
+    opacity 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
 .ui-select-pop-leave-active {
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transition: opacity 0.1s ease-in, transform 0.1s ease-in;
+  transform-origin: top center;
 }
 .ui-select-pop-enter-from,
 .ui-select-pop-leave-to {
   opacity: 0;
-  transform: translateY(-3px);
+  transform: translateY(-4px) scale(0.985);
 }
 </style>

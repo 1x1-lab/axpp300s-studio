@@ -197,10 +197,7 @@ export const useControlStore = defineStore("control", () => {
       overrideModalOpen.value = false;
       audioAlert.playTick();
       if (res.failed.length === 0) {
-        notify(
-          `配置覆盖成功：已将 ${res.applied.length} 项配置（含硬件护栏与设定）下发至电源 (${res.applied.join(" · ")})`,
-          "ok"
-        );
+        notify(`配置已覆盖至电源（共 ${res.applied.length} 项）`, "ok");
       } else if (res.applied.length > 0) {
         notify(
           `配置部分覆盖：成功 ${res.applied.length} 项，未生效 ${res.failed.length} 项（${res.failed[0]}）`,
@@ -263,12 +260,14 @@ export const useControlStore = defineStore("control", () => {
     }
   }
 
-  async function setVoltageV(volts: number) {
+  async function setVoltageV(volts: number, silent = false) {
     busy.value = true;
     try {
       await tauriApi.setVoltageMv(Math.round(volts * 1000));
       audioAlert.playTick();
-      notify(`VSET 已下发: ${volts.toFixed(2)} V`, "ok");
+      if (!silent) {
+        notify(`VSET 已下发: ${volts.toFixed(2)} V`, "ok");
+      }
     } catch (e) {
       notify(String(e), "error");
       throw e;
@@ -277,12 +276,14 @@ export const useControlStore = defineStore("control", () => {
     }
   }
 
-  async function setCurrentA(amps: number) {
+  async function setCurrentA(amps: number, silent = false) {
     busy.value = true;
     try {
       await tauriApi.setCurrentMa(Math.round(amps * 1000));
       audioAlert.playTick();
-      notify(`ISET 已下发: ${amps.toFixed(2)} A`, "ok");
+      if (!silent) {
+        notify(`ISET 已下发: ${amps.toFixed(2)} A`, "ok");
+      }
     } catch (e) {
       notify(String(e), "error");
       throw e;

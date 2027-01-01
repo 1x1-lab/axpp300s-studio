@@ -147,9 +147,9 @@ async function syncAllGroups() {
             本机预设矩阵
           </h2>
           <span
-            class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
+            class="inline-flex h-5 items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 font-mono-num text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
           >
-            M0–M4
+            <span class="translate-y-[0.5px] leading-none">M0–M4</span>
           </span>
           <HelpTip
             variant="warn"
@@ -166,7 +166,7 @@ async function syncAllGroups() {
           <button
             :disabled="!conn.status.connected || ctrl.busy || writingAll"
             title="依次将 M0~M4 全部 5 组参数同步写入电源"
-            class="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+            class="inline-flex h-7 items-center gap-1 rounded-md border border-zinc-300 bg-white px-2.5 text-[11px] font-medium text-zinc-700 transition enabled:hover:border-zinc-900 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#1c202a] dark:enabled:hover:text-zinc-100"
             @click="syncAllGroups"
           >
             <Layers class="h-3 w-3 shrink-0" />
@@ -218,11 +218,11 @@ async function syncAllGroups() {
                     class="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded font-mono-num text-[11px] font-semibold"
                     :class="
                       ctrl.shadow.active_hw_group === row.group
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950'
+                        ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
                         : 'border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-300'
                     "
                   >
-                    M{{ row.group }}
+                    <span class="translate-y-[0.5px] leading-none">M{{ row.group }}</span>
                   </span>
                   <span class="font-mono-num text-[10.5px] text-zinc-400 dark:text-zinc-500">
                     {{ hexRange(row.group) }}
@@ -379,7 +379,7 @@ async function syncAllGroups() {
                     class="inline-flex h-7 items-center justify-center gap-1 rounded-md border px-2 text-[11px] font-medium transition disabled:opacity-35"
                     :class="
                       ctrl.shadow.active_hw_group === row.group
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400'
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20'
                         : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:text-zinc-100'
                     "
                     @click="ctrl.selectHwGroup(row.group)"
@@ -391,7 +391,7 @@ async function syncAllGroups() {
                   <button
                     :disabled="!conn.status.connected || ctrl.busy || writingAll"
                     title="将该组全部 6 项参数写入电源"
-                    class="inline-flex h-7 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2.5 text-[11px] font-medium text-white transition hover:bg-zinc-700 active:scale-95 disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-white"
+                    class="inline-flex h-7 items-center justify-center gap-1 rounded-md bg-zinc-900 px-2.5 text-[11px] font-medium text-white transition enabled:hover:bg-zinc-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-35 dark:border dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white"
                     @click="syncGroup(row)"
                   >
                     <Send class="h-3 w-3 shrink-0" />

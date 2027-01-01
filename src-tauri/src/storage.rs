@@ -36,6 +36,50 @@ impl Default for ConnectSyncSettings {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
+pub struct ChartDisplaySettings {
+    pub window_sec: u32,
+    pub track_layout: String,
+    pub y_scale_mode: String,
+    pub show_aux_track: bool,
+    pub aux_channel: String,
+    pub show_v: bool,
+    pub show_i: bool,
+}
+
+impl Default for ChartDisplaySettings {
+    fn default() -> Self {
+        Self {
+            window_sec: 120,
+            track_layout: "split".into(),
+            y_scale_mode: "zero".into(),
+            show_aux_track: true,
+            aux_channel: "r".into(),
+            show_v: true,
+            show_i: true,
+        }
+    }
+}
+
+impl ChartDisplaySettings {
+    pub fn sanitized(mut self) -> Self {
+        if !matches!(self.window_sec, 0 | 30 | 120 | 600) {
+            self.window_sec = 120;
+        }
+        if self.track_layout != "split" && self.track_layout != "overlay" {
+            self.track_layout = "split".into();
+        }
+        if self.y_scale_mode != "zero" && self.y_scale_mode != "tight" {
+            self.y_scale_mode = "zero".into();
+        }
+        if !matches!(self.aux_channel.as_str(), "r" | "p" | "t") {
+            self.aux_channel = "r".into();
+        }
+        self
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
 pub struct McpSettings {
     pub enabled: bool,
     pub port: u16,
@@ -170,6 +214,7 @@ pub struct PersistedConfig {
     pub mcp: McpSettings,
     pub theme_mode: ThemeMode,
     pub connect_sync: ConnectSyncSettings,
+    pub chart_display: Option<ChartDisplaySettings>,
 }
 
 impl Default for PersistedConfig {
@@ -184,6 +229,7 @@ impl Default for PersistedConfig {
             mcp: McpSettings::default(),
             theme_mode: ThemeMode::System,
             connect_sync: ConnectSyncSettings::default(),
+            chart_display: None,
         }
     }
 }
