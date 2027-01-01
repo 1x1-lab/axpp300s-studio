@@ -1,6 +1,6 @@
 [package]
 name = "axpp300s-studio"
-version = "0.1.0"
+version = "0.1.1"
 description = "AX PP300S Embedded Short-Circuit Debugging Power Supply Studio"
 authors = ["AX PP300S Studio"]
 license = "Apache-2.0"

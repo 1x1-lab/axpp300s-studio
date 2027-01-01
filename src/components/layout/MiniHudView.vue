@@ -17,14 +17,6 @@ const formattedR = computed(() => {
   return fmtOhm(tel.resistanceOhm);
 });
 
-const rColor = computed(() => {
-  const lvl = tel.shortDiagnosis.level;
-  if (lvl === "dead_short") return "text-red-600 dark:text-red-400";
-  if (lvl === "partial_short") return "text-amber-600 dark:text-amber-400";
-  if (lvl === "normal" || lvl === "open") return "text-emerald-600 dark:text-emerald-400";
-  return "text-zinc-400 dark:text-zinc-600";
-});
-
 function handleDrag(e: MouseEvent) {
   if ((e.target as HTMLElement).closest("button")) return;
   void tauriApi.startWindowDrag();
@@ -33,7 +25,7 @@ function handleDrag(e: MouseEvent) {
 
 <template>
   <div
-    class="flex h-screen w-screen flex-col justify-between overflow-hidden rounded-lg border bg-[#f8f9fb] p-2.5 text-zinc-900 dark:bg-[#090a0d] dark:text-zinc-100"
+    class="flex h-screen w-screen flex-col justify-between overflow-hidden rounded-lg border bg-surface-hud p-2.5 text-ink-primary"
     :class="
       tel.shortClearedFlash
         ? 'border-emerald-500 dark:border-emerald-400'
@@ -92,31 +84,31 @@ function handleDrag(e: MouseEvent) {
     <!-- 三联等宽遥测读数 -->
     <div class="grid grid-cols-3 gap-2 py-1">
       <div
-        class="rounded-md border border-zinc-200/90 bg-white px-2 py-1.5 text-center shadow-[0_1px_1px_rgba(0,0,0,0.02)] dark:border-zinc-800/80 dark:bg-[#111318] dark:shadow-none"
+        class="rounded-md border border-line-subtle bg-surface-card px-2 py-1.5 text-center"
       >
-        <div class="text-[9px] font-semibold tracking-[0.12em] text-zinc-400 dark:text-zinc-500">VOUT</div>
-        <div class="font-mono-num text-xl font-semibold text-zinc-950 dark:text-zinc-50">
-          {{ tel.voltageV.toFixed(2) }}<span class="ml-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">V</span>
+        <div class="text-[9px] font-semibold tracking-[0.12em] text-ink-subtle">VOUT</div>
+        <div class="font-mono-num text-xl font-semibold text-ink-primary">
+          {{ tel.voltageV.toFixed(2) }}<span class="ml-0.5 text-[11px] text-ink-subtle">V</span>
         </div>
       </div>
 
       <div
-        class="rounded-md border border-zinc-200/90 bg-white px-2 py-1.5 text-center shadow-[0_1px_1px_rgba(0,0,0,0.02)] dark:border-zinc-800/80 dark:bg-[#111318] dark:shadow-none"
+        class="rounded-md border border-line-subtle bg-surface-card px-2 py-1.5 text-center"
       >
-        <div class="text-[9px] font-semibold tracking-[0.12em] text-zinc-400 dark:text-zinc-500">IOUT</div>
+        <div class="text-[9px] font-semibold tracking-[0.12em] text-ink-subtle">IOUT</div>
         <div
           class="font-mono-num text-xl font-semibold"
-          :class="tel.outputOn && tel.mode === 'CC' ? 'text-red-600 dark:text-red-400' : 'text-blue-600 dark:text-sky-400'"
+          :class="tel.outputOn && tel.mode === 'CC' ? 'text-ink-danger' : 'text-ink-accent'"
         >
-          {{ tel.currentA.toFixed(2) }}<span class="ml-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">A</span>
+          {{ tel.currentA.toFixed(2) }}<span class="ml-0.5 text-[11px] text-ink-subtle">A</span>
         </div>
       </div>
 
       <div
-        class="rounded-md border border-zinc-200/90 bg-white px-2 py-1.5 text-center shadow-[0_1px_1px_rgba(0,0,0,0.02)] dark:border-zinc-800/80 dark:bg-[#111318] dark:shadow-none"
+        class="rounded-md border border-line-subtle bg-surface-card px-2 py-1.5 text-center"
       >
         <div class="text-[9px] font-semibold tracking-[0.12em] text-zinc-400 dark:text-zinc-500">R_EQ</div>
-        <div class="font-mono-num text-xl font-semibold" :class="rColor">
+        <div class="diag-text font-mono-num text-xl font-semibold" :data-level="tel.shortDiagnosis.level">
           {{ formattedR }}
         </div>
       </div>

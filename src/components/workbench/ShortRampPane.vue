@@ -15,7 +15,7 @@ const shortStore = useShortDebugStore();
 <template>
   <div class="space-y-2">
     <div
-      class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-zinc-200 bg-zinc-50/60 p-2 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+      class="grid grid-cols-2 gap-x-2 gap-y-1.5 rounded-md border border-line-subtle bg-surface-subtle p-2 text-xs"
     >
       <div class="flex items-center justify-between gap-1">
         <label class="text-[11px] text-zinc-500">起始电流</label>

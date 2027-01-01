@@ -11,7 +11,7 @@ use super::safety::validate_safety_for_command;
 use super::types::{
     AlertKind, InjectionMode, InjectionStatus, PulseConfig, RampConfig, SharedState,
 };
-use super::worker::{
+use super::io::{
     emit_alert, publish_injection, send_write_with_ack, update_shadow_after_cmd,
 };
 

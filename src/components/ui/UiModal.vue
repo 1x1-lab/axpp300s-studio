@@ -35,7 +35,7 @@ function handleClose() {
         @click.self="handleClose"
       >
         <div
-          class="modal-panel flex max-h-[86vh] w-full flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white bg-clip-padding shadow-2xl dark:border-zinc-700/90 dark:bg-[#111318]"
+          class="modal-panel flex max-h-[86vh] w-full flex-col overflow-hidden rounded-xl border border-line-default bg-surface-card bg-clip-padding shadow-2xl"
           :class="props.maxWidthClass"
         >
           <!-- 标题栏 -->
@@ -71,7 +71,7 @@ function handleClose() {
           <!-- 底部操作栏 -->
           <div
             v-if="$slots.footer"
-            class="flex shrink-0 items-center justify-end gap-2 border-t border-zinc-200 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800 dark:bg-[#0d0f14]"
+            class="flex shrink-0 items-center justify-end gap-2 border-t border-line-subtle bg-surface-subtle px-4 py-3"
           >
             <slot name="footer" />
           </div>

@@ -75,12 +75,8 @@ async function copyWithFeedback(text: string, label: string, key: string) {
           <button
             type="button"
             :disabled="mcp.busy"
-            class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-            :class="
-              mcp.status.running
-                ? 'border-emerald-600 bg-emerald-600 text-white enabled:hover:bg-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300 dark:enabled:hover:border-emerald-400/75 dark:enabled:hover:bg-emerald-500/25'
-                : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:bg-zinc-700 dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
-            "
+            :data-state="mcp.status.running ? 'active-ok' : undefined"
+            class="toggle-action-btn inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             @click="mcp.updateSettings({ enabled: !mcp.status.enabled })"
           >
             <Power class="h-3.5 w-3.5" />
@@ -90,7 +86,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
 
         <!-- 监听地址与端口 -->
         <div
-          class="space-y-2 rounded-md border border-zinc-200 bg-zinc-50/70 p-3 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+          class="space-y-2 rounded-md border border-line-subtle bg-surface-subtle p-3 text-xs"
         >
           <div class="flex items-center justify-between gap-2">
             <div class="flex min-w-0 items-center gap-1.5 font-mono-num text-[11px]">
@@ -126,7 +122,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
                 v-model="draftMcpPort"
                 type="text"
                 inputmode="numeric"
-                class="h-7 w-20 rounded border border-zinc-300 bg-white px-2 text-right font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
+                class="ui-text-input h-7 w-20 rounded px-2 text-right font-mono-num text-xs"
                 @keydown.enter="applyMcpPort"
               />
               <UiButton variant="secondary" size="sm" :disabled="mcp.busy" @click="applyMcpPort">
@@ -146,7 +142,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
         <!-- 权限控制 -->
         <div class="space-y-2 text-xs">
           <div
-            class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+            class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2.5"
           >
             <div class="min-w-0">
               <div class="flex items-center gap-1 font-medium text-zinc-900 dark:text-zinc-100">
@@ -167,7 +163,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
           </div>
 
           <div
-            class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 transition dark:border-zinc-800 dark:bg-[#0d0f14]"
+            class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2.5 transition"
             :class="{ 'opacity-50': !mcp.status.allow_control }"
           >
             <div class="min-w-0">
@@ -251,7 +247,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
               </button>
             </div>
             <div
-              class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
+              class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-inset px-3 py-2"
             >
               <div class="flex min-w-0 items-center gap-1.5 font-mono-num text-[11px] text-zinc-700 dark:text-zinc-300">
                 <Terminal class="h-3.5 w-3.5 shrink-0 text-zinc-400" />
@@ -310,7 +306,7 @@ async function copyWithFeedback(text: string, label: string, key: string) {
       </div>
 
       <div
-        class="flex items-start gap-2 rounded-md border border-zinc-200/80 bg-zinc-50/70 px-3 py-2 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
+        class="flex items-start gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2 text-[11px] text-ink-muted"
       >
         <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
         <span>

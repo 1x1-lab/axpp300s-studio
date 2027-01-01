@@ -51,7 +51,7 @@ function openSettings(section?: SettingsSection) {
   <!-- 主工作台模式 -->
   <div
     v-else
-    class="flex h-screen w-screen flex-col overflow-hidden bg-[#f4f5f7] text-zinc-950 dark:bg-[#090a0d] dark:text-zinc-100"
+    class="flex h-screen w-screen flex-col overflow-hidden bg-surface-app text-ink-primary"
   >
     <TopSafetyBar
       :theme-mode="themeStore.mode"
@@ -84,11 +84,11 @@ function openSettings(section?: SettingsSection) {
               <!-- 模式切换分段器（常规供电 / 短路烧机） -->
               <div class="shrink-0 pr-1">
                 <div
-                  class="relative grid h-8 grid-cols-2 rounded-lg border border-zinc-200 bg-zinc-100/90 p-0.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+                  class="relative grid h-8 grid-cols-2 rounded-lg border border-line-subtle bg-surface-muted p-0.5 dark:bg-surface-inset"
                 >
                   <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-zinc-900 shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:bg-[#232a38] dark:ring-1 dark:ring-inset dark:ring-zinc-500/65"
+                    class="slide-pill pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-md shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     :class="consoleMode === 'short' ? 'translate-x-full' : 'translate-x-0'"
                   />
                   <button

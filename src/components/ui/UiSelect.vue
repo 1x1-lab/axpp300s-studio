@@ -83,15 +83,7 @@ useEventListener(
   true
 );
 
-const triggerClasses = computed(() =>
-  cn(
-    "inline-flex items-center justify-between gap-1.5 rounded-md border px-2 text-xs transition focus:outline-none disabled:cursor-not-allowed disabled:opacity-45",
-    open.value
-      ? "border-zinc-900 bg-white text-zinc-950 dark:border-zinc-400 dark:bg-[#14171f] dark:text-zinc-100"
-      : "border-zinc-300 bg-white text-zinc-800 enabled:hover:border-zinc-400 enabled:hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#1c202a]",
-    props.triggerClass
-  )
-);
+const triggerClasses = computed(() => cn("ui-select-trigger", props.triggerClass));
 
 function toggleOpen() {
   if (props.disabled) return;
@@ -174,7 +166,7 @@ function handleKeydown(e: KeyboardEvent) {
         ref="menuRef"
         role="listbox"
         :style="floatingStyles"
-        class="fixed z-[70] max-h-60 overflow-y-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-xl dark:border-zinc-700/90 dark:bg-[#14171f]"
+        class="ui-popover fixed z-[70] max-h-60 overflow-y-auto rounded-lg p-1 shadow-xl"
       >
         <div
           v-if="props.options.length === 0"
@@ -189,12 +181,8 @@ function handleKeydown(e: KeyboardEvent) {
           type="button"
           role="option"
           :aria-selected="opt.value === props.modelValue"
-          class="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition"
-          :class="
-            opt.value === props.modelValue
-              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
-              : 'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800/80'
-          "
+          :data-selected="(opt.value === props.modelValue) || undefined"
+          class="ui-dropdown-option flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs"
           @click="selectOption(opt)"
         >
           <div class="flex min-w-0 items-center gap-1.5">

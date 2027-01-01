@@ -55,7 +55,7 @@ const modeHelpText = computed(() =>
     :class="
       shortStore.safety.ceiling_lock_enabled
         ? 'border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-400 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300 dark:hover:border-amber-400/70 dark:hover:bg-amber-500/15'
-        : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-600'
+        : 'border-line-subtle bg-surface-card text-ink-muted hover:border-line-hover'
     "
     @click="emit('open-settings')"
   >
@@ -144,7 +144,7 @@ const modeHelpText = computed(() =>
 
     <!-- 公共注入电压基准框 -->
     <div
-      class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/60 px-2.5 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
+      class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-2.5 py-2"
     >
       <div class="flex items-center gap-1.5">
         <span class="whitespace-nowrap text-xs font-semibold text-zinc-900 dark:text-zinc-100">

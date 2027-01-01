@@ -1,0 +1,361 @@
+// ==================== 高频复合交互样式模式层 ====================
+// 收敛跨组件重复出现的多行 :class 三元配色与暗黑阴影，统一绑定至 tokens.less 皮肤变量。
+
+@layer components {
+  // -------------------- 连体输入 + 实心动作按钮（SetpointCard / HwProtectionAccordion） --------------------
+  .action-input-field {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right-width: 0;
+
+    &.is-dirty,
+    &.is-dirty:focus {
+      border-color: var(--action-dirty-accent);
+    }
+  }
+
+  .action-input-btn {
+    border: 1px solid var(--action-solid-bg);
+    background-color: var(--action-solid-bg);
+    color: var(--action-solid-text);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:enabled:hover {
+      border-color: var(--action-solid-bg-hover);
+      background-color: var(--action-solid-bg-hover);
+    }
+
+    &[data-dirty="true"] {
+      border-color: var(--action-dirty-accent);
+      background-color: var(--action-dirty-accent);
+      color: var(--action-dirty-text);
+
+      &:enabled:hover {
+        border-color: var(--action-dirty-accent-hover);
+        background-color: var(--action-dirty-accent-hover);
+      }
+    }
+  }
+
+  // -------------------- 微调步进按钮（SetpointCard / ShortStepPane） --------------------
+  .nudge-btn {
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-control);
+    color: var(--text-muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:enabled:hover {
+      border-color: var(--border-hover);
+      background-color: var(--surface-ghost-hover);
+      color: var(--text-primary);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+  }
+
+  // -------------------- 可选中配置大卡片（GeneralSettingsSection） --------------------
+  .choice-card {
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-subtle);
+    color: var(--text-control);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    &:hover {
+      border-color: var(--border-hover);
+      background-color: var(--surface-hover);
+    }
+
+    .choice-card-desc {
+      color: var(--text-subtle);
+    }
+
+    .choice-card-badge {
+      background-color: rgba(228, 228, 231, 0.7);
+      color: var(--text-muted);
+    }
+
+    &[data-active="true"] {
+      border-color: var(--btn-active-border);
+      background-color: var(--surface-selected);
+      color: var(--btn-active-text);
+      box-shadow: var(--shadow-selected-inset);
+
+      .choice-card-desc {
+        color: #d4d4d8;
+      }
+
+      .choice-card-badge {
+        background-color: rgba(255, 255, 255, 0.15);
+        color: #f4f4f5;
+      }
+    }
+  }
+
+  .dark .choice-card {
+    .choice-card-badge {
+      background-color: #27272a;
+    }
+
+    &[data-active="true"] {
+      border-color: rgba(113, 113, 122, 0.8);
+
+      .choice-card-desc {
+        color: #a1a1aa;
+      }
+
+      .choice-card-badge {
+        background-color: rgba(63, 63, 70, 0.8);
+        color: #f4f4f5;
+      }
+    }
+  }
+
+  // -------------------- 紧凑胶囊选项 / 工具栏触发芯片（SafetyGuard / ShortStep / ChartToolbar / HardwarePresets） --------------------
+  .pill-chip {
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-inset);
+    color: var(--text-control);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:enabled:hover,
+    &:hover {
+      border-color: var(--border-hover);
+      background-color: var(--surface-hover);
+    }
+
+    &[data-surface="control"] {
+      background-color: var(--surface-control);
+
+      &:enabled:hover,
+      &:hover {
+        background-color: var(--surface-control-hover);
+        color: var(--text-primary);
+      }
+    }
+
+    &[data-active="true"] {
+      border-color: var(--btn-active-border);
+      background-color: var(--btn-active-bg);
+      color: var(--btn-active-text);
+    }
+  }
+
+  .dark .pill-chip[data-active="true"] {
+    border-color: rgba(113, 113, 122, 0.8);
+  }
+
+  // -------------------- 波形通道切换芯片（ChartTrackHeader） --------------------
+  .track-chip {
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--text-muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:hover {
+      color: var(--text-secondary);
+    }
+
+    &[data-mode="aux"]:hover {
+      background-color: var(--surface-ghost-hover);
+    }
+
+    &[data-mode="overlay"][data-active="true"] {
+      border-color: var(--border-subtle);
+      background-color: var(--surface-control);
+      color: var(--text-secondary);
+
+      &:hover {
+        border-color: var(--border-hover);
+      }
+    }
+
+    &[data-mode="aux"][data-active="true"] {
+      border-color: var(--border-default);
+      background-color: var(--surface-control);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card-subtle);
+    }
+  }
+
+  .dark .track-chip[data-mode="aux"][data-active="true"] {
+    border-color: rgba(82, 82, 91, 0.8);
+    background-color: var(--surface-selected);
+    color: var(--text-primary);
+  }
+
+  // -------------------- 滑动高亮胶囊背景（App / MainNavBar / SettingsView） --------------------
+  .slide-pill {
+    background-color: var(--btn-active-bg);
+    box-shadow: var(--btn-active-ring);
+
+    &[data-variant="sidebar"] {
+      border: 1px solid var(--btn-active-border);
+      background-color: var(--surface-selected);
+      box-shadow: var(--shadow-selected-inset);
+    }
+  }
+
+  .dark .slide-pill[data-variant="sidebar"] {
+    border-color: rgba(113, 113, 122, 0.8);
+  }
+
+  // -------------------- 浮层菜单、下拉项与文本输入框（UiSelect / ChartDisplayMenu / HelpTip / HexLog） --------------------
+  .ui-popover {
+    border: 1px solid var(--border-subtle);
+    background-color: var(--surface-control);
+    color: var(--text-control);
+
+    &[data-tone="warn"] {
+      border-color: var(--tone-warn-border);
+      color: var(--tone-warn);
+    }
+  }
+
+  .ui-dropdown-option {
+    color: var(--text-control);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+
+    &:hover {
+      background-color: var(--surface-ghost-hover);
+    }
+
+    &[data-selected="true"] {
+      background-color: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      box-shadow: var(--btn-active-ring);
+    }
+  }
+
+  .ui-text-input {
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-control);
+    color: var(--text-primary);
+
+    &:focus {
+      outline: none;
+      border-color: var(--border-strong);
+    }
+  }
+
+  // -------------------- 可拖拽选区浮窗 & 底部抽屉阴影（ChartSelectionStats / HexMonitorDrawer） --------------------
+  .floating-hud-panel {
+    border: 1px solid var(--border-subtle);
+    background-color: color-mix(in oklab, var(--surface-control) 92%, transparent);
+    box-shadow: var(--shadow-floating);
+  }
+
+  .drawer-shell {
+    border-top: 1px solid var(--border-subtle);
+    background-color: var(--surface-bar);
+
+    &[data-open="true"] {
+      box-shadow: var(--shadow-drawer);
+    }
+  }
+
+  // -------------------- 顶部状态胶囊 & 服务开关按钮（TopSafetyBar / GeneralSettings / McpSettings / SimDrill） --------------------
+  .topbar-pill {
+    border: 1px solid var(--border-default);
+    background-color: var(--surface-select);
+    color: var(--text-muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:hover {
+      border-color: var(--border-hover);
+      background-color: var(--surface-control-hover);
+      color: var(--text-secondary);
+    }
+
+    &[data-active="true"] {
+      color: var(--text-secondary);
+
+      &:hover {
+        color: var(--text-primary);
+      }
+    }
+  }
+
+  .toggle-action-btn {
+    border: 1px solid var(--btn-primary-border);
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+
+    &:enabled:hover,
+    &:hover {
+      border-color: var(--btn-primary-border-hover);
+      background-color: var(--btn-primary-bg-hover);
+      color: var(--btn-primary-text-hover);
+    }
+
+    &[data-state="active-ok"] {
+      border-color: var(--tone-ok-btn-bg);
+      background-color: var(--tone-ok-btn-bg);
+      color: #ffffff;
+
+      &:enabled:hover,
+      &:hover {
+        background-color: var(--tone-ok-btn-bg-hover);
+      }
+    }
+
+    &[data-state="muted"] {
+      border-color: var(--border-default);
+      background-color: var(--surface-segmented);
+      color: var(--text-muted);
+
+      &:enabled:hover,
+      &:hover {
+        border-color: var(--border-hover);
+        background-color: var(--surface-control-hover);
+        color: var(--text-secondary);
+      }
+    }
+  }
+
+  .dark .toggle-action-btn[data-state="active-ok"] {
+    border-color: rgba(16, 185, 129, 0.5);
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+
+    &:enabled:hover,
+    &:hover {
+      border-color: rgba(52, 211, 153, 0.75);
+      background-color: rgba(16, 185, 129, 0.25);
+    }
+  }
+
+  // -------------------- 暗黑激活徽章（ChartSelectionStats / HexLogTab / HardwarePresets） --------------------
+  .active-chip-badge {
+    background-color: var(--btn-active-bg);
+    color: var(--btn-active-text);
+    box-shadow: var(--btn-active-ring);
+  }
+}

@@ -1,8 +1,10 @@
 import { defineStore } from "pinia";
 import { computed, ref, shallowRef, triggerRef } from "vue";
+import { toast } from "vue-sonner";
 import { audioAlert } from "../services/audioAlert";
 import { tauriApi } from "../services/tauriApi";
-import type { AlertEvent, TelemetryPacket } from "../types/power";
+import type { AlertEvent, AlertKind, TelemetryPacket } from "../types/power";
+import { fmtTimeSec } from "../utils/format";
 
 export interface TelemetryPoint {
   tSec: number; // 相对采样起点秒数
@@ -17,11 +19,6 @@ export interface TelemetryPoint {
   outputOn: boolean;
 }
 
-export interface FloatingAlertItem {
-  id: number;
-  event: AlertEvent;
-}
-
 const MAX_POINTS = 18000; // 10Hz 下可连续缓存 30 分钟
 
 export const useTelemetryStore = defineStore("telemetry", () => {
@@ -30,7 +27,6 @@ export const useTelemetryStore = defineStore("telemetry", () => {
   const historyVersion = ref(0);
   const paused = ref(false);
   const alerts = ref<AlertEvent[]>([]);
-  const floatingAlerts = ref<FloatingAlertItem[]>([]);
   const muted = ref(false);
   const startTimeMs = ref<number | null>(null);
   const shortClearedFlash = ref(false);
@@ -38,8 +34,8 @@ export const useTelemetryStore = defineStore("telemetry", () => {
   const peakPowerW = ref(0);
   const minResistanceOhm = ref<number | null>(null);
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
-  let alertSeq = 1;
-  const floatingTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  let alertToastSeq = 1;
+  const lastAlertToastByKind = new Map<AlertKind, { id: string; timestampMs: number }>();
 
   const voltageV = computed(() => (latest.value ? latest.value.voltage_mv / 1000 : 0));
   const currentA = computed(() => (latest.value ? latest.value.current_ma / 1000 : 0));
@@ -131,39 +127,49 @@ export const useTelemetryStore = defineStore("telemetry", () => {
     historyVersion.value++;
   }
 
-  function dismissFloatingAlert(id: number) {
-    const timer = floatingTimers.get(id);
-    if (timer) {
-      clearTimeout(timer);
-      floatingTimers.delete(id);
-    }
-    floatingAlerts.value = floatingAlerts.value.filter((x) => x.id !== id);
-  }
-
   function pushAlert(ev: AlertEvent) {
     alerts.value = [ev, ...alerts.value].slice(0, 60);
     audioAlert.playForAlert(ev.kind);
 
-    // 推入全局悬浮告警栈（同类极短间隔去重，最多同时叠放 4 张浮窗）
-    const existingSame = floatingAlerts.value.find(
-      (item) => item.event.kind === ev.kind && ev.timestamp_ms - item.event.timestamp_ms < 1500
-    );
-    if (existingSame) {
-      existingSame.event = ev;
-    } else {
-      const id = alertSeq++;
-      const next = [{ id, event: ev }, ...floatingAlerts.value].slice(0, 4);
-      floatingAlerts.value = next;
+    // 同类极短间隔（<1.5s）复用同一 toast id 原地刷新，避免短时间重复刷屏
+    const prev = lastAlertToastByKind.get(ev.kind);
+    const toastId =
+      prev && ev.timestamp_ms - prev.timestampMs < 1500
+        ? prev.id
+        : `alert-${ev.kind}-${alertToastSeq++}`;
+    lastAlertToastByKind.set(ev.kind, { id: toastId, timestampMs: ev.timestamp_ms });
 
-      const ttlMs =
-        ev.kind === "short_cleared" ||
-        ev.kind === "safety_timeout" ||
-        ev.kind === "over_temp" ||
-        ev.kind === "disconnected"
-          ? 8000
-          : 4800;
-      const timer = setTimeout(() => dismissFloatingAlert(id), ttlMs);
-      floatingTimers.set(id, timer);
+    const duration =
+      ev.kind === "short_cleared" ||
+      ev.kind === "safety_timeout" ||
+      ev.kind === "over_temp" ||
+      ev.kind === "disconnected"
+        ? 8000
+        : 4800;
+
+    const opts = {
+      id: toastId,
+      description: `${ev.message} · ${fmtTimeSec(ev.timestamp_ms)}`,
+      duration,
+    };
+
+    switch (ev.kind) {
+      case "short_cleared":
+        toast.success(ev.title, opts);
+        break;
+      case "safety_timeout":
+      case "over_temp":
+      case "disconnected":
+        toast.error(ev.title, opts);
+        break;
+      case "entered_cc":
+      case "vin_drop":
+      case "ack_timeout":
+        toast.warning(ev.title, opts);
+        break;
+      default:
+        toast.info(ev.title, opts);
+        break;
     }
 
     if (ev.kind === "short_cleared") {
@@ -241,7 +247,6 @@ export const useTelemetryStore = defineStore("telemetry", () => {
     historyVersion,
     paused,
     alerts,
-    floatingAlerts,
     muted,
     shortClearedFlash,
     peakCurrentA,
@@ -258,7 +263,6 @@ export const useTelemetryStore = defineStore("telemetry", () => {
     shortDiagnosis,
     pushTelemetry,
     pushAlert,
-    dismissFloatingAlert,
     toggleMute,
     clearHistory,
     clearAlerts,

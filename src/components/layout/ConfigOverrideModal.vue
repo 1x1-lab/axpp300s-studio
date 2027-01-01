@@ -111,7 +111,7 @@ function handleConfirm() {
         class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
       >
         <label
-          class="flex cursor-pointer items-center justify-between border-b border-zinc-100 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
+          class="flex cursor-pointer items-center justify-between border-b border-line-hairline bg-surface-inset px-3 py-2"
         >
           <div class="flex items-center gap-2">
             <input
@@ -141,7 +141,7 @@ function handleConfirm() {
             <div class="flex items-center gap-2">
               <span class="font-medium text-zinc-800 dark:text-zinc-200">{{ item.label }}</span>
               <span
-                class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-400 dark:border-zinc-800 dark:bg-[#0d0f14]"
+                class="rounded border border-line-subtle bg-surface-inset px-1.5 py-0.5 text-[10px] text-ink-subtle"
               >
                 {{ item.scope }}
               </span>
@@ -159,7 +159,7 @@ function handleConfirm() {
         class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
       >
         <label
-          class="flex cursor-pointer items-center justify-between border-b border-zinc-100 bg-zinc-50 px-3 py-2 dark:border-zinc-800 dark:bg-[#0d0f14]"
+          class="flex cursor-pointer items-center justify-between border-b border-line-hairline bg-surface-inset px-3 py-2"
         >
           <div class="flex items-center gap-2">
             <input
@@ -189,7 +189,7 @@ function handleConfirm() {
             <div class="flex items-center gap-2">
               <span class="font-medium text-zinc-800 dark:text-zinc-200">{{ item.label }}</span>
               <span
-                class="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] text-zinc-400 dark:border-zinc-800 dark:bg-[#0d0f14]"
+                class="rounded border border-line-subtle bg-surface-inset px-1.5 py-0.5 text-[10px] text-ink-subtle"
               >
                 {{ item.scope }}
               </span>

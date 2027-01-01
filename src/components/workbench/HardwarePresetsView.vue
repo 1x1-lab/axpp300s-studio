@@ -130,7 +130,7 @@ const NUMERIC_COLUMNS = [
             本机预设矩阵
           </h2>
           <span
-            class="inline-flex h-5 items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 font-mono-num text-[10px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
+            class="inline-flex h-5 items-center rounded border border-line-subtle bg-surface-inset px-1.5 font-mono-num text-[10px] font-medium text-ink-muted"
           >
             <span class="translate-y-[0.5px] leading-none">M0–M4</span>
           </span>
@@ -164,7 +164,7 @@ const NUMERIC_COLUMNS = [
         <table class="w-full border-collapse text-xs">
           <thead>
             <tr
-              class="border-b border-zinc-200 bg-zinc-50/80 text-[10.5px] font-semibold text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
+              class="border-b border-line-subtle bg-surface-inset text-[10.5px] font-semibold text-ink-muted"
             >
               <th class="w-[140px] py-2 pl-4 pr-2 text-left font-mono-num tracking-wider">组别</th>
               <th class="px-3 py-2 text-right" title="范围 0 ~ 30.00 V">电压 VSET</th>
@@ -198,8 +198,8 @@ const NUMERIC_COLUMNS = [
                     class="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded font-mono-num text-[11px] font-semibold"
                     :class="
                       ctrl.shadow.active_hw_group === row.group
-                        ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65'
-                        : 'border border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-300'
+                        ? 'active-chip-badge'
+                        : 'border border-line-default bg-surface-inset text-ink-control'
                     "
                   >
                     <span class="translate-y-[0.5px] leading-none">M{{ row.group }}</span>
@@ -265,7 +265,7 @@ const NUMERIC_COLUMNS = [
                     :class="
                       ctrl.shadow.active_hw_group === row.group
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20'
-                        : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:text-zinc-100'
+                        : 'border-line-default bg-surface-control text-ink-control hover:border-line-strong hover:text-ink-primary'
                     "
                     @click="ctrl.selectHwGroup(row.group)"
                   >

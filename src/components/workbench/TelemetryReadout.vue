@@ -21,28 +21,6 @@ const formattedR = computed(() => {
 
 const formattedMinR = computed(() => fmtOhm(tel.minResistanceOhm, "---"));
 
-const rColorClass = computed(() => {
-  const lvl = tel.shortDiagnosis.level;
-  if (lvl === "dead_short") return "text-red-600 dark:text-red-400";
-  if (lvl === "partial_short") return "text-amber-600 dark:text-amber-400";
-  if (lvl === "normal" || lvl === "open") return "text-emerald-600 dark:text-emerald-400";
-  return "text-zinc-400 dark:text-zinc-600";
-});
-
-const rCardClass = computed(() => {
-  const lvl = tel.shortDiagnosis.level;
-  if (lvl === "dead_short") {
-    return "border-red-300 bg-white dark:border-red-500/50 dark:bg-[#111318]";
-  }
-  if (lvl === "partial_short") {
-    return "border-amber-300 bg-white dark:border-amber-500/45 dark:bg-[#111318]";
-  }
-  if (tel.shortClearedFlash) {
-    return "border-emerald-500 bg-white ring-1 ring-emerald-500/40 dark:border-emerald-400 dark:bg-[#111318]";
-  }
-  return "border-zinc-200 bg-white dark:border-zinc-800/90 dark:bg-[#111318]";
-});
-
 const formattedDuration = computed(() => fmtDurationMmSs(tel.latest?.continuous_on_sec ?? 0));
 
 const vinLow = computed(
@@ -56,7 +34,7 @@ const tempHigh = computed(() => tel.tempC >= shortStore.safety.temp_warn_c);
   <section class="grid grid-cols-4 gap-2">
     <!-- VOUT + VIN / TEMP -->
     <div
-      class="min-w-0 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800/90 dark:bg-[#111318]"
+      class="min-w-0 rounded-lg border border-line-subtle bg-surface-card px-3 py-2"
     >
       <div class="flex items-center justify-between gap-1.5">
         <span class="truncate text-[10px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">
@@ -105,11 +83,11 @@ const tempHigh = computed(() => tel.tempC >= shortStore.safety.temp_warn_c);
 
     <!-- IOUT + PEAK I / mAh -->
     <div
-      class="min-w-0 rounded-lg border px-3 py-2 transition"
+      class="min-w-0 rounded-lg border bg-surface-card px-3 py-2 transition"
       :class="
         tel.outputOn && tel.mode === 'CC'
-          ? 'border-red-300 bg-white dark:border-red-500/50 dark:bg-[#111318]'
-          : 'border-zinc-200 bg-white dark:border-zinc-800/90 dark:bg-[#111318]'
+          ? 'border-red-300 dark:border-red-500/50'
+          : 'border-line-subtle'
       "
     >
       <div class="flex items-center justify-between gap-1.5">
@@ -155,7 +133,7 @@ const tempHigh = computed(() => tel.tempC >= shortStore.safety.temp_warn_c);
 
     <!-- POUT + PEAK P / mWh -->
     <div
-      class="min-w-0 rounded-lg border border-zinc-200 bg-white px-3 py-2 dark:border-zinc-800/90 dark:bg-[#111318]"
+      class="min-w-0 rounded-lg border border-line-subtle bg-surface-card px-3 py-2"
     >
       <div class="flex items-center justify-between gap-1.5">
         <span class="truncate text-[10px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">
@@ -193,21 +171,28 @@ const tempHigh = computed(() => tel.tempC >= shortStore.safety.temp_warn_c);
     </div>
 
     <!-- R_EQ + MIN R / 清零 -->
-    <div class="min-w-0 rounded-lg border px-3 py-2 transition" :class="rCardClass">
+    <div
+      class="diag-card min-w-0 rounded-lg border px-3 py-2 transition"
+      :data-level="tel.shortDiagnosis.level"
+      :data-cleared="tel.shortClearedFlash || undefined"
+    >
       <div class="flex items-center justify-between gap-1.5">
         <span class="flex min-w-0 items-center gap-1 text-[10px] font-semibold tracking-[0.1em] text-zinc-500 uppercase">
           <span class="truncate">R_EQ · 等效阻抗</span>
           <HelpTip :text="tel.shortDiagnosis.hint" class="shrink-0" />
         </span>
-        <span class="shrink-0 whitespace-nowrap pl-0.5 text-[10px] font-medium" :class="rColorClass">
+        <span
+          class="diag-text shrink-0 whitespace-nowrap pl-0.5 text-[10px] font-medium"
+          :data-level="tel.shortDiagnosis.level"
+        >
           {{ tel.shortDiagnosis.label.split(" ")[0] }}
         </span>
       </div>
 
       <div class="mt-1 flex items-baseline justify-between gap-1">
         <span
-          class="truncate font-mono-num text-[26px] leading-none font-semibold tracking-tight"
-          :class="rColorClass"
+          class="diag-text truncate font-mono-num text-[26px] leading-none font-semibold tracking-tight"
+          :data-level="tel.shortDiagnosis.level"
         >
           {{ formattedR }}
         </span>

@@ -34,8 +34,8 @@ const numericVal = computed(() => {
     class="rounded-md border px-2.5 py-2 transition"
     :class="
       props.dirty
-        ? 'border-zinc-900 bg-zinc-50 dark:border-zinc-300 dark:bg-zinc-900/80'
-        : 'border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-[#0d0f14]'
+        ? 'border-line-strong bg-surface-muted'
+        : 'border-line-subtle bg-surface-subtle'
     "
   >
     <div class="flex items-center justify-between gap-2">
@@ -71,8 +71,8 @@ const numericVal = computed(() => {
           bold
           :width-class="
             props.dirty
-              ? 'w-[74px] rounded-none rounded-l-md border-r-0 border-blue-600 text-[13px] focus:border-blue-600 dark:border-sky-400 dark:focus:border-sky-400'
-              : 'w-[74px] rounded-none rounded-l-md border-r-0 text-[13px]'
+              ? 'action-input-field is-dirty w-[74px] rounded-l-md text-[13px]'
+              : 'action-input-field w-[74px] rounded-l-md text-[13px]'
           "
           :title="`设定${props.label}范围 0.00 ~ ${props.maxAllowed.toFixed(2)} ${props.unit}`"
           @update:model-value="(v) => emit('update:modelValue', String(v))"
@@ -82,13 +82,9 @@ const numericVal = computed(() => {
         <button
           type="button"
           :disabled="!props.connected"
+          :data-dirty="props.dirty || undefined"
           :title="`应用${props.label}设定值 (Enter)`"
-          class="inline-flex h-7 shrink-0 items-center justify-center rounded-r-md border px-2.5 text-[11px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-35"
-          :class="
-            props.dirty
-              ? 'border-blue-600 bg-blue-600 text-white enabled:hover:border-blue-700 enabled:hover:bg-blue-700 dark:border-sky-400 dark:bg-sky-400 dark:text-zinc-950 dark:enabled:hover:border-sky-300 dark:enabled:hover:bg-sky-300'
-              : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:border-zinc-700 enabled:hover:bg-zinc-700 dark:border-zinc-200 dark:bg-zinc-200 dark:text-zinc-950 dark:enabled:hover:border-white dark:enabled:hover:bg-white'
-          "
+          class="action-input-btn inline-flex h-7 shrink-0 items-center justify-center rounded-r-md px-2.5 text-[11px] font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-35"
           @click="emit('submit')"
         >
           <span>应用</span>
@@ -106,7 +102,7 @@ const numericVal = computed(() => {
           (d < 0 && numericVal <= 1e-9) ||
           (d > 0 && numericVal >= props.maxAllowed - 1e-9)
         "
-        class="inline-flex h-6 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[10.5px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
+        class="nudge-btn inline-flex h-6 items-center justify-center rounded font-mono-num text-[10.5px] font-medium"
         @click="emit('nudge', d)"
       >
         <span>{{ d > 0 ? `+${d}` : d }}</span>

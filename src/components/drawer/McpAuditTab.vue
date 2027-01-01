@@ -30,7 +30,7 @@ const filterOptions = computed<UiSegmentedOption[]>(() => [
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div
-      class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111318]"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface-card"
     >
       <div
         class="flex h-8 shrink-0 items-center justify-between border-b border-zinc-100 px-3 text-[11px] dark:border-zinc-800/80"
@@ -94,7 +94,7 @@ const filterOptions = computed<UiSegmentedOption[]>(() => [
 
           <button
             type="button"
-            class="inline-flex h-5 items-center gap-1 rounded border border-zinc-300 bg-white px-2 text-[10px] font-medium text-zinc-700 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-400 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100"
+            class="inline-flex h-5 items-center gap-1 rounded border border-line-default bg-surface-control px-2 text-[10px] font-medium text-ink-control transition hover:border-line-strong hover:bg-surface-control-hover hover:text-ink-primary"
             @click="emit('open-mcp-settings')"
           >
             <Settings class="h-3 w-3" />
@@ -128,7 +128,7 @@ const filterOptions = computed<UiSegmentedOption[]>(() => [
           <button
             v-if="mcp.logs.length === 0"
             type="button"
-            class="inline-flex items-center gap-1 rounded border border-zinc-200 bg-zinc-50 px-2.5 py-1 font-sans text-[11px] font-medium text-zinc-600 transition hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:text-zinc-100"
+            class="inline-flex items-center gap-1 rounded border border-line-subtle bg-surface-inset px-2.5 py-1 font-sans text-[11px] font-medium text-ink-muted transition hover:border-line-strong hover:text-ink-primary"
             @click="emit('open-mcp-settings')"
           >
             <Settings class="h-3 w-3" />

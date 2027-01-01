@@ -1,4 +1,5 @@
 import { isTauriEnv, tauriApi } from "../../services/tauriApi";
+import { getThemeColors } from "./chartMath";
 
 export async function exportTelemetryCsv(
   csv: string,
@@ -25,7 +26,6 @@ export async function exportTelemetryCsv(
 
 export function exportStackedWaveformPng(
   canvases: HTMLCanvasElement[],
-  darkMode: boolean,
   notify: (msg: string, type?: "ok" | "error" | "warn") => void
 ) {
   if (canvases.length === 0) return;
@@ -40,7 +40,8 @@ export function exportStackedWaveformPng(
   const ctx = out.getContext("2d");
   if (!ctx) return;
 
-  ctx.fillStyle = darkMode ? "#111318" : "#ffffff";
+  const theme = getThemeColors();
+  ctx.fillStyle = theme.bg;
   ctx.fillRect(0, 0, out.width, out.height);
 
   let y = 0;
@@ -48,7 +49,7 @@ export function exportStackedWaveformPng(
     ctx.drawImage(can, 0, y);
     y += can.height;
     if (idx < canvases.length - 1) {
-      ctx.fillStyle = darkMode ? "#27272a" : "#e4e4e7";
+      ctx.fillStyle = theme.divider;
       ctx.fillRect(0, y, out.width, gap);
       y += gap;
     }

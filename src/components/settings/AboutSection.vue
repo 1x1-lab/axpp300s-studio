@@ -96,7 +96,7 @@ const shortcuts = [
         <div class="flex min-w-0 items-center gap-3.5">
           <!-- 应用矢量图标 -->
           <div
-            class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200/80 bg-[#0c1526] shadow-xs dark:border-zinc-700/80"
+            class="about-app-icon flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line-subtle shadow-xs"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -153,12 +153,12 @@ const shortcuts = [
                 100% 离线
               </span>
               <span
-                class="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-400"
+                class="inline-flex items-center rounded border border-line-subtle bg-surface-inset px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-ink-muted"
               >
                 Built-in MCP
               </span>
               <span
-                class="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-zinc-600 dark:border-zinc-700 dark:bg-[#0d0f14] dark:text-zinc-400"
+                class="inline-flex items-center rounded border border-line-subtle bg-surface-inset px-1.5 py-0.5 font-mono-num text-[10px] font-medium text-ink-muted"
               >
                 {{ LICENSE_NAME }}
               </span>
@@ -196,7 +196,7 @@ const shortcuts = [
       </div>
 
       <div
-        class="divide-y divide-zinc-200/80 rounded-md border border-zinc-200 bg-zinc-50/70 text-xs dark:divide-zinc-800/80 dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="divide-y divide-zinc-200/80 rounded-md border border-line-subtle bg-surface-subtle text-xs dark:divide-zinc-800/80"
       >
         <div class="flex items-center justify-between gap-3 px-3 py-2.5">
           <span class="text-zinc-500 dark:text-zinc-400">应用版本</span>
@@ -302,10 +302,10 @@ const shortcuts = [
           <div
             v-for="item in shortcuts"
             :key="item.key"
-            class="flex items-start gap-3 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+            class="flex items-start gap-3 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2.5"
           >
             <kbd
-              class="mt-0.5 inline-flex min-w-[44px] shrink-0 items-center justify-center rounded border border-zinc-300 bg-white px-2 py-0.5 font-mono-num text-[11px] font-semibold text-zinc-800 shadow-2xs dark:border-zinc-700 dark:bg-[#171b24] dark:text-zinc-200"
+              class="mt-0.5 inline-flex min-w-[44px] shrink-0 items-center justify-center rounded border border-line-default bg-surface-hover px-2 py-0.5 font-mono-num text-[11px] font-semibold text-ink-secondary shadow-2xs"
             >
               {{ item.key }}
             </kbd>
@@ -334,3 +334,9 @@ const shortcuts = [
     </UiCard>
   </div>
 </template>
+
+<style scoped lang="less">
+.about-app-icon {
+  background-color: #0c1526;
+}
+</style>

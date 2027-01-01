@@ -51,12 +51,8 @@ const { floatingStyles } = useFloatingPopup(
           v-if="visible"
           ref="tipRef"
           :style="floatingStyles"
-          class="pointer-events-none fixed z-[60] max-w-[290px] rounded-md border px-3 py-2 text-[11px] leading-relaxed shadow-lg backdrop-blur-md"
-          :class="
-            props.variant === 'warn'
-              ? 'border-amber-300 bg-white/95 text-amber-900 dark:border-amber-500/50 dark:bg-[#14171f]/95 dark:text-amber-200'
-              : 'border-zinc-200 bg-white/95 text-zinc-700 dark:border-zinc-700 dark:bg-[#14171f]/95 dark:text-zinc-200'
-          "
+          class="ui-popover pointer-events-none fixed z-[60] max-w-[290px] rounded-md px-3 py-2 text-[11px] leading-relaxed shadow-lg backdrop-blur-md"
+          :data-tone="props.variant === 'warn' ? 'warn' : undefined"
         >
           {{ props.text }}
         </div>

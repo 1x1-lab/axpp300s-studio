@@ -54,33 +54,12 @@ const emit = defineEmits<{
 const isNumberModel = computed(() => typeof props.modelValue === "number");
 const inputMode = computed(() => (props.decimals > 0 ? "decimal" : "numeric"));
 
-const unitPaddingClass = computed(() => {
-  if (!props.unit) return "px-1.5";
-  if (props.unit.length >= 2) return "pr-5 pl-1";
-  return "pr-5 pl-1.5";
+const unitLenAttr = computed(() => {
+  if (!props.unit) return undefined;
+  return props.unit.length >= 2 ? "long" : "short";
 });
 
-const inputClass = computed(() =>
-  cn(
-    "rounded border text-right font-mono-num focus:outline-none disabled:opacity-45",
-    props.size === "xs" ? "h-6 text-[11px]" : "h-7 text-xs",
-    unitPaddingClass.value,
-    props.bold && "font-semibold",
-    props.error
-      ? "border-red-500 bg-white text-zinc-950 dark:bg-[#14171f] dark:text-zinc-50"
-      : props.tone === "muted"
-        ? "border-zinc-200 bg-zinc-50/70 text-zinc-800 focus:border-zinc-900 focus:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:focus:border-zinc-400"
-        : "border-zinc-300 bg-white text-zinc-950 focus:border-zinc-900 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-50 dark:focus:border-zinc-300",
-    props.widthClass
-  )
-);
-
-const unitClass = computed(() =>
-  cn(
-    "pointer-events-none absolute right-1.5 font-mono-num text-[10px] text-zinc-400",
-    props.unit.length >= 2 && "right-1 text-[9.5px]"
-  )
-);
+const inputClass = computed(() => cn("ui-number-input", props.widthClass));
 
 function onFocus(e: Event) {
   if (props.mode === "guarded") rememberValidValue(e);
@@ -136,6 +115,11 @@ function onBlur(e: Event) {
       :placeholder="props.placeholder"
       :title="props.title"
       :disabled="props.disabled"
+      :data-size="props.size"
+      :data-tone="props.tone"
+      :data-bold="props.bold || undefined"
+      :data-error="props.error || undefined"
+      :data-unit-len="unitLenAttr"
       :class="inputClass"
       @focus="onFocus"
       @beforeinput="onBeforeInput"
@@ -143,7 +127,11 @@ function onBlur(e: Event) {
       @blur="onBlur"
       @keydown.enter="emit('enter')"
     />
-    <span v-if="props.unit" :class="unitClass">
+    <span
+      v-if="props.unit"
+      class="ui-number-unit"
+      :data-long="props.unit.length >= 2 || undefined"
+    >
       {{ props.unit }}
     </span>
   </div>

@@ -11,7 +11,6 @@ import {
 import { createSmoothLinearPath } from "./chartPaths";
 import { SYNC_KEY, Y_AXIS_SIZE } from "./chartTypes";
 
-const MONO_AXIS_FONT = '11px "JetBrains Mono", Consolas, monospace';
 const SMOOTH_LINEAR_PATH = createSmoothLinearPath();
 
 export interface PlotFactoryContext {
@@ -40,11 +39,11 @@ function buildXAxis(
   ctx: PlotFactoryContext,
   showBottomLabels: boolean
 ): uPlot.Axis {
-  const c = getThemeColors(ctx.darkMode);
+  const c = getThemeColors();
   return {
     show: true,
     stroke: c.axisStroke,
-    font: MONO_AXIS_FONT,
+    font: c.axisFont,
     space: 44,
     size: showBottomLabels ? 24 : 0,
     gap: showBottomLabels ? 4 : 0,
@@ -89,7 +88,7 @@ export function buildPrimaryPlotOptions(
   const isSplit = ctx.trackLayout === "split";
   const hasBottomAxis = !isSplit && !ctx.showAuxTrack;
   const { width, height } = computeContainerSize(el, 72);
-  const c = getThemeColors(ctx.darkMode);
+  const c = getThemeColors();
 
   return {
     width,
@@ -139,7 +138,7 @@ export function buildPrimaryPlotOptions(
           {
             scale: "v",
             stroke: c.colV,
-            font: MONO_AXIS_FONT,
+            font: c.axisFont,
             grid: { stroke: c.gridStroke, width: 1 },
             ticks: { stroke: c.gridStroke, size: 4 },
             size: Y_AXIS_SIZE,
@@ -151,7 +150,7 @@ export function buildPrimaryPlotOptions(
           {
             scale: "v",
             stroke: c.colV,
-            font: MONO_AXIS_FONT,
+            font: c.axisFont,
             grid: { stroke: c.gridStroke, width: 1 },
             ticks: { stroke: c.gridStroke, size: 4 },
             size: Y_AXIS_SIZE,
@@ -161,7 +160,7 @@ export function buildPrimaryPlotOptions(
             side: 1,
             scale: "i",
             stroke: c.colI,
-            font: MONO_AXIS_FONT,
+            font: c.axisFont,
             grid: { show: false },
             ticks: { stroke: c.gridStroke, size: 4 },
             size: Y_AXIS_SIZE,
@@ -216,7 +215,7 @@ export function buildCurrentPlotOptions(
 ): uPlot.Options {
   const hasBottomAxis = !ctx.showAuxTrack;
   const { width, height } = computeContainerSize(el, 72);
-  const c = getThemeColors(ctx.darkMode);
+  const c = getThemeColors();
 
   return {
     width,
@@ -241,7 +240,7 @@ export function buildCurrentPlotOptions(
       {
         scale: "i",
         stroke: c.colI,
-        font: MONO_AXIS_FONT,
+        font: c.axisFont,
         grid: { stroke: c.gridStroke, width: 1 },
         ticks: { stroke: c.gridStroke, size: 4 },
         size: Y_AXIS_SIZE,
@@ -272,7 +271,7 @@ export function buildAuxPlotOptions(
 ): uPlot.Options {
   const isSplit = ctx.trackLayout === "split";
   const { width, height } = computeContainerSize(el, 72);
-  const c = getThemeColors(ctx.darkMode);
+  const c = getThemeColors();
   const ch = ctx.auxChannel;
   const strokeColor = ch === "r" ? c.colR : ch === "p" ? c.colP : c.colT;
   const label = ch === "r" ? "R" : ch === "p" ? "P" : "T";
@@ -282,7 +281,7 @@ export function buildAuxPlotOptions(
     {
       scale: "aux",
       stroke: strokeColor,
-      font: MONO_AXIS_FONT,
+      font: c.axisFont,
       grid: { stroke: c.gridStroke, width: 1 },
       ticks: { stroke: c.gridStroke, size: 4 },
       size: Y_AXIS_SIZE,

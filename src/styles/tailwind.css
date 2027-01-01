@@ -1,4 +1,44 @@
 @import "tailwindcss";
 @import "uplot/dist/uPlot.min.css";
+@import "vue-sonner/style.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Tailwind v4 语义皮肤令牌（使用 @theme inline 直接绑定到 tokens.less 的运行时 CSS 变量，
+ * 自动跟随 :root / .dark 以及未来自定义皮肤，同时支持 /95 等透明度修饰符）
+ */
+@theme inline {
+  --color-surface-app: var(--surface-app);
+  --color-surface-hud: var(--surface-hud);
+  --color-surface-drawer: var(--surface-drawer);
+  --color-surface-bar: var(--surface-bar);
+  --color-surface-card: var(--surface-card);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-control: var(--surface-control);
+  --color-surface-select: var(--surface-select);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-control-hover: var(--surface-control-hover);
+  --color-surface-active: var(--surface-active);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-primary-btn: var(--btn-primary-bg);
+  --color-surface-primary-btn-hover: var(--btn-primary-bg-hover);
+
+  --color-line-hairline: var(--line-hairline);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-default: var(--border-default);
+  --color-line-hover: var(--border-hover);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink-primary: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-control: var(--text-control);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-subtle: var(--text-subtle);
+  --color-ink-accent: var(--ink-accent);
+  --color-ink-danger: var(--tone-danger);
+  --color-ink-warn: var(--tone-warn);
+  --color-ink-ok: var(--tone-ok);
+}

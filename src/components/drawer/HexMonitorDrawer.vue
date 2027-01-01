@@ -39,10 +39,8 @@ watch(
   }
 );
 
-function tabBtnClass(tab: DrawerTab) {
-  return hexLog.open && hexLog.activeTab === tab
-    ? "bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-50 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65"
-    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100";
+function isTabActive(tab: DrawerTab): boolean {
+  return hexLog.open && hexLog.activeTab === tab;
 }
 
 function jumpToSettings(section: SettingsSection) {
@@ -54,20 +52,17 @@ function jumpToSettings(section: SettingsSection) {
 <template>
   <!-- 全局通栏底部抽屉：集成 SERIAL HEX / 事件与声光 / 仿真演练 / MCP 审计，不挤压主界面 -->
   <aside
-    class="fixed inset-x-0 bottom-0 z-40 flex flex-col border-t border-zinc-200 bg-white transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform dark:border-zinc-800 dark:bg-[#0d0f14]"
-    :class="
-      hexLog.open
-        ? 'translate-y-0 shadow-[0_-12px_32px_rgba(0,0,0,0.12)] dark:shadow-[0_-16px_42px_rgba(0,0,0,0.65)]'
-        : 'translate-y-[236px]'
-    "
+    class="drawer-shell fixed inset-x-0 bottom-0 z-40 flex flex-col transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+    :data-open="hexLog.open || undefined"
+    :class="hexLog.open ? 'translate-y-0' : 'translate-y-[236px]'"
   >
     <!-- 抽屉顶部把手与标签条 -->
     <div class="flex h-7 shrink-0 items-center justify-between px-3 text-xs">
       <div class="flex items-center gap-1">
         <button
           type="button"
-          class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
-          :class="tabBtnClass('hex')"
+          class="drawer-tab-btn inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
+          :data-active="isTabActive('hex') || undefined"
           @click="hexLog.toggleTab('hex')"
         >
           <Terminal class="h-3 w-3 shrink-0" />
@@ -76,8 +71,8 @@ function jumpToSettings(section: SettingsSection) {
 
         <button
           type="button"
-          class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
-          :class="tabBtnClass('events')"
+          class="drawer-tab-btn inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
+          :data-active="isTabActive('events') || undefined"
           @click="hexLog.toggleTab('events')"
         >
           <Bell class="h-3 w-3" />
@@ -87,8 +82,8 @@ function jumpToSettings(section: SettingsSection) {
         <button
           v-if="conn.status.is_mock"
           type="button"
-          class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
-          :class="tabBtnClass('sim')"
+          class="drawer-tab-btn inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
+          :data-active="isTabActive('sim') || undefined"
           @click="hexLog.toggleTab('sim')"
         >
           <Sparkles class="h-3 w-3" />
@@ -98,8 +93,8 @@ function jumpToSettings(section: SettingsSection) {
         <button
           v-if="mcp.status.enabled"
           type="button"
-          class="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
-          :class="tabBtnClass('mcp')"
+          class="drawer-tab-btn inline-flex h-6 items-center gap-1.5 rounded px-2 text-[11px] font-medium transition"
+          :data-active="isTabActive('mcp') || undefined"
           @click="hexLog.toggleTab('mcp')"
         >
           <span
@@ -149,7 +144,7 @@ function jumpToSettings(section: SettingsSection) {
 
     <!-- 抽屉内容区（固定 236px 高） -->
     <div
-      class="flex h-[236px] shrink-0 flex-col border-t border-zinc-200 bg-zinc-50 px-4 py-2.5 dark:border-zinc-800/90 dark:bg-[#090a0d]"
+      class="flex h-[236px] shrink-0 flex-col border-t border-line-subtle bg-surface-drawer px-4 py-2.5"
     >
       <Transition name="panel-fade" mode="out-in">
         <HexLogTab v-if="hexLog.activeTab === 'hex'" key="hex" />
