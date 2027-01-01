@@ -1,3 +1,4 @@
+import { getIdentifier, getName, getTauriVersion, getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -28,6 +29,13 @@ import type {
   UiActionEvent,
 } from "../types/power";
 
+export interface AppRuntimeInfo {
+  name: string;
+  version: string;
+  tauriVersion: string | null;
+  identifier: string;
+}
+
 export function isTauriEnv(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 }
@@ -39,6 +47,37 @@ function assertTauri(): void {
 }
 
 export const tauriApi = {
+  getAppInfo: async (): Promise<AppRuntimeInfo> => {
+    const fallback: AppRuntimeInfo = {
+      name: __APP_NAME__,
+      version: __APP_VERSION__,
+      tauriVersion: null,
+      identifier: __APP_IDENTIFIER__,
+    };
+    if (!isTauriEnv()) return fallback;
+    try {
+      const [name, runtimeVersion, tauriVersion, identifier] = await Promise.all([
+        getName(),
+        getVersion(),
+        getTauriVersion(),
+        getIdentifier(),
+      ]);
+      // Keep build-injected prerelease display version (e.g. 0.2.0-beta.1) when its base matches runtimeVersion
+      const version =
+        __APP_VERSION__.includes("-") && __APP_VERSION__.startsWith(`${runtimeVersion}-`)
+          ? __APP_VERSION__
+          : runtimeVersion || __APP_VERSION__;
+      return {
+        name: name || fallback.name,
+        version,
+        tauriVersion: tauriVersion || null,
+        identifier: identifier || fallback.identifier,
+      };
+    } catch {
+      return fallback;
+    }
+  },
+
   listSerialPorts: (): Promise<PortInfo[]> => {
     if (!isTauriEnv()) return Promise.resolve([]);
     return invoke<PortInfo[]>("list_serial_ports");

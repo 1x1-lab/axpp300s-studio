@@ -1,0 +1,53 @@
+// ==================== 字体与视觉变量 ====================
+@font-sans-ui: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+@font-mono-num: "JetBrains Mono", "Cascadia Mono", "Consolas", "Microsoft YaHei UI", monospace;
+@font-uplot: "JetBrains Mono", "Consolas", monospace;
+
+@scrollbar-size: 5px;
+@scrollbar-thumb: rgba(113, 113, 122, 0.3);
+@scrollbar-thumb-hover: rgba(113, 113, 122, 0.55);
+
+// ==================== SpaceX 精密阻尼曲线 ====================
+@ease-mission: cubic-bezier(0.22, 1, 0.36, 1);
+@ease-modal: cubic-bezier(0.16, 1, 0.3, 1);
+
+// ==================== 复用 Mixins ====================
+.transition-fade-slide(@enter-ms, @leave-ms, @enter-transform, @leave-transform, @ease: @ease-mission) {
+  &-enter-active {
+    transition: opacity @enter-ms @ease, transform (@enter-ms + 20ms) @ease;
+  }
+
+  &-leave-active {
+    transition: opacity @leave-ms ease-in, transform @leave-ms ease-in;
+  }
+
+  &-enter-from {
+    opacity: 0;
+    transform: @enter-transform;
+  }
+
+  &-leave-to {
+    opacity: 0;
+    transform: @leave-transform;
+  }
+}
+
+.popover-transition(@origin, @enter-ms: 150ms, @leave-ms: 100ms, @scale: 0.97) {
+  &-enter-active {
+    transition:
+      opacity @enter-ms @ease-mission,
+      transform (@enter-ms + 20ms) @ease-mission;
+    transform-origin: @origin;
+  }
+
+  &-leave-active {
+    transition: opacity @leave-ms ease-in, transform @leave-ms ease-in;
+    transform-origin: @origin;
+  }
+
+  &-enter-from,
+  &-leave-to {
+    opacity: 0;
+    transform: translateY(-4px) scale(@scale);
+  }
+}

@@ -1,0 +1,98 @@
+:root {
+  color-scheme: dark;
+  --ease-mission: @ease-mission;
+  --ease-modal: @ease-modal;
+}
+
+html {
+  &:not(.dark) {
+    color-scheme: light;
+  }
+
+  // 切换深浅主题当帧禁用颜色过渡，杜绝部分卡片短暂半黑半白残影
+  &.theme-switching {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+    }
+  }
+}
+
+body {
+  margin: 0;
+  font-family: @font-sans-ui;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+// 统一修复 Windows 下按钮内文字与图标的垂直光学居中：
+// - Microsoft YaHei UI 中文在 Segoe UI 行盒内略偏下，微抬 -0.5px
+// - Cascadia Mono / Consolas 等宽英文数字因底部下沉区偏大视觉偏上，微降 +0.5px
+// - 开关滑块、圆点、纯布局容器 (.no-nudge) 保持 0 偏移
+button {
+  line-height: 1 !important;
+
+  > svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    transform: translateY(-0.5px);
+
+    &.font-mono-num {
+      transform: translateY(0.5px);
+    }
+
+    &.rounded-full,
+    &.no-nudge {
+      transform: none;
+    }
+  }
+
+  &.font-mono-num > span,
+  .mono-opt {
+    transform: translateY(0.5px);
+  }
+
+  .cjk-opt {
+    transform: translateY(-0.5px);
+  }
+
+  &[role="switch"] > span {
+    transform: none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono-num {
+  font-family: @font-mono-num;
+  font-variant-numeric: tabular-nums;
+}
+
+// Hairline aerospace scrollbars
+::-webkit-scrollbar {
+  width: @scrollbar-size;
+  height: @scrollbar-size;
+
+  &-track {
+    background: transparent;
+  }
+
+  &-thumb {
+    background: @scrollbar-thumb;
+    border-radius: 9999px;
+
+    &:hover {
+      background: @scrollbar-thumb-hover;
+    }
+  }
+}

@@ -1,0 +1,119 @@
+// ==================== SpaceX 精密阻尼动效系统 ====================
+
+// 1. 主页签视图切换（工作台 / 本机预设 / 设置）
+.view-fade {
+  .transition-fade-slide(180ms, 100ms, translateY(6px), translateY(-3px));
+}
+
+// 2. 左侧控制栏内容切换（主控 <-> 短路，右侧波形纹丝不动）
+.rail-swap {
+  .transition-fade-slide(180ms, 90ms, translateX(-8px), translateX(6px));
+}
+
+// 3. 子面板 / 设置分组 / 抽屉内容切换
+.panel-fade {
+  .transition-fade-slide(160ms, 90ms, translateY(5px), translateY(-3px));
+}
+
+// 4. 模态弹窗（遮罩淡入 + 对话框精密缩放上浮）
+.modal-pop {
+  &-enter-active {
+    transition: opacity 0.18s ease-out;
+
+    .modal-panel {
+      transition: transform 0.22s @ease-modal, opacity 0.18s ease-out;
+    }
+  }
+
+  &-leave-active {
+    transition: opacity 0.14s ease-in;
+
+    .modal-panel {
+      transition: transform 0.14s ease-in, opacity 0.12s ease-in;
+    }
+  }
+
+  &-enter-from,
+  &-leave-to {
+    opacity: 0;
+  }
+
+  &-enter-from .modal-panel {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+
+  &-leave-to .modal-panel {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+
+// 5. 平滑手风琴折叠容器（CSS Grid 0fr <-> 1fr 真高度过渡）
+.collapse-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.22s @ease-mission,
+    opacity 0.18s ease-out;
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  > .collapse-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+}
+
+// 6. 图标微动效（主题/静音/全屏切换）
+.icon-pop {
+  &-enter-active,
+  &-leave-active {
+    transition: opacity 0.14s @ease-mission, transform 0.16s @ease-mission;
+  }
+
+  &-enter-from {
+    opacity: 0;
+    transform: scale(0.72) rotate(-18deg);
+  }
+
+  &-leave-to {
+    opacity: 0;
+    transform: scale(0.72) rotate(18deg);
+  }
+}
+
+// 7. 列表项增删流畅补位
+.list-fade {
+  .transition-fade-slide(180ms, 180ms, translateY(-6px) scale(0.98), translateX(10px) scale(0.98));
+
+  &-move {
+    transition: transform 0.22s @ease-mission;
+  }
+}
+
+// 尊重系统减弱动效偏好
+@media (prefers-reduced-motion: reduce) {
+  .view-fade-enter-active,
+  .view-fade-leave-active,
+  .rail-swap-enter-active,
+  .rail-swap-leave-active,
+  .panel-fade-enter-active,
+  .panel-fade-leave-active,
+  .modal-pop-enter-active,
+  .modal-pop-leave-active,
+  .modal-pop-enter-active .modal-panel,
+  .modal-pop-leave-active .modal-panel,
+  .collapse-wrap,
+  .icon-pop-enter-active,
+  .icon-pop-leave-active,
+  .list-fade-enter-active,
+  .list-fade-leave-active,
+  .list-fade-move {
+    transition-duration: 0.01ms !important;
+  }
+}

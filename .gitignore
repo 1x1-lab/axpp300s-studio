@@ -12,6 +12,7 @@ dist-ssr
 # Rust / Tauri
 src-tauri/target
 Cargo.lock
+release-assets
 
 # Editor / OS
 .vscode/*

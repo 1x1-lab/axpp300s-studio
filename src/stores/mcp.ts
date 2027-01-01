@@ -1,12 +1,15 @@
+import { useClipboard } from "@vueuse/core";
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { isTauriEnv, tauriApi } from "../services/tauriApi";
 import type { McpLogEntry, McpServerStatus, McpSettings } from "../types/power";
 import { useControlStore } from "./control";
 
-const MAX_LOGS = 200;
+const MAX_LOGS = 1000;
 
 export const useMcpStore = defineStore("mcp", () => {
+  const { copy: clipboardCopy } = useClipboard({ legacy: true });
+
   const status = ref<McpServerStatus>({
     enabled: true,
     running: false,
@@ -113,7 +116,6 @@ export const useMcpStore = defineStore("mcp", () => {
       );
     } catch (e) {
       ctrl.notify(String(e), "error");
-      // 刷新后端实际状态以保持 UI 同步
       try {
         status.value = await tauriApi.getMcpStatus();
       } catch {
@@ -138,23 +140,10 @@ export const useMcpStore = defineStore("mcp", () => {
   async function copyText(text: string, label: string) {
     const ctrl = useControlStore();
     try {
-      await navigator.clipboard.writeText(text);
+      await clipboardCopy(text);
       ctrl.notify(`已复制${label}`, "ok");
     } catch {
-      // 回退 execCommand
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        ctrl.notify(`已复制${label}`, "ok");
-      } catch {
-        ctrl.notify("复制失败，请手动在配置向导中复制", "error");
-      }
+      ctrl.notify("复制失败，请手动在配置向导中复制", "error");
     }
   }
 
