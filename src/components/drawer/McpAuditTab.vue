@@ -2,7 +2,7 @@
 import { Settings, Trash2 } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { useMcpStore } from "../../stores/mcp";
-import { fmtTimeMs } from "../../utils/format";
+import { fmtDateTimeMs, fmtFullDateTimeMs } from "../../utils/format";
 import { UiSegmented, type UiSegmentedOption } from "../ui";
 
 const emit = defineEmits<{
@@ -36,11 +36,17 @@ const filterOptions = computed<UiSegmentedOption[]>(() => [
         class="flex h-8 shrink-0 items-center justify-between border-b border-zinc-100 px-3 text-[11px] dark:border-zinc-800/80"
       >
         <div class="flex items-center gap-2">
-          <span class="font-mono-num font-semibold tracking-[0.08em] text-zinc-900 uppercase dark:text-zinc-100">
+          <span
+            class="font-mono-num font-semibold tracking-[0.08em] text-zinc-900 uppercase dark:text-zinc-100"
+            title="本地持久化保存最近 30 天审计记录（最多 1000 条）"
+          >
             MCP AUDIT LOG
           </span>
-          <span class="font-mono-num text-[10px] text-zinc-400">
-            {{ filteredMcpLogs.length }} / {{ mcp.logs.length }}
+          <span
+            class="font-mono-num text-[10px] text-zinc-400"
+            title="本地持久化保留最近 30 天，最多 1000 条"
+          >
+            {{ filteredMcpLogs.length }} / {{ mcp.logs.length }} · 30D
           </span>
           <span
             class="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-num text-[10px]"
@@ -136,7 +142,12 @@ const filterOptions = computed<UiSegmentedOption[]>(() => [
           class="flex items-center justify-between gap-2.5 border-b border-zinc-100 py-1.5 last:border-0 dark:border-zinc-800/60"
         >
           <div class="flex min-w-0 items-center gap-2">
-            <span class="shrink-0 text-[10px] text-zinc-400">{{ fmtTimeMs(item.timestamp_ms) }}</span>
+            <span
+              class="shrink-0 text-[10px] text-zinc-400"
+              :title="fmtFullDateTimeMs(item.timestamp_ms)"
+            >
+              {{ fmtDateTimeMs(item.timestamp_ms) }}
+            </span>
             <span
               class="w-8 shrink-0 rounded px-1 py-0.5 text-center text-[10px] font-semibold"
               :class="

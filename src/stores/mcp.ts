@@ -5,7 +5,7 @@ import { isTauriEnv, tauriApi } from "../services/tauriApi";
 import type { McpLogEntry, McpServerStatus, McpSettings } from "../types/power";
 import { useControlStore } from "./control";
 
-const MAX_LOGS = 200;
+const MAX_LOGS = 1000;
 
 export const useMcpStore = defineStore("mcp", () => {
   const { copy: clipboardCopy } = useClipboard({ legacy: true });

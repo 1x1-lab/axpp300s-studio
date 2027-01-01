@@ -1,3 +1,4 @@
+mod audit_log;
 mod http;
 mod prompts;
 mod resources;
@@ -7,6 +8,7 @@ mod tools;
 
 use std::collections::{HashMap, VecDeque};
 use std::net::TcpListener;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -19,9 +21,12 @@ use tokio::sync::{mpsc as tokio_mpsc, oneshot};
 use crate::manager::DeviceManager;
 use crate::storage::{McpSettings, DEFAULT_MCP_PORT};
 
+use self::audit_log::{
+    append_audit_log, audit_log_path, clear_audit_logs, load_audit_logs, rewrite_audit_logs,
+    COMPACT_EVERY_APPENDS, MAX_MCP_LOGS, MCP_LOG_RETENTION_MS,
+};
 pub use self::stdio_bridge::run_stdio_bridge;
 
-const MAX_MCP_LOGS: usize = 200;
 pub(crate) const SERVER_NAME: &str = "axpp300s-studio";
 pub(crate) const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -62,6 +67,9 @@ pub(crate) struct McpRuntimeState {
     pub(crate) sse_sessions: HashMap<String, tokio_mpsc::UnboundedSender<String>>,
     pub(crate) mcp_stream_senders: Vec<tokio_mpsc::UnboundedSender<String>>,
     pub(crate) logs: VecDeque<McpLogEntry>,
+    pub(crate) log_path: Option<PathBuf>,
+    pub(crate) appends_since_compact: usize,
+    pub(crate) dirty_for_compact: bool,
 }
 
 struct ServerHandle {
@@ -86,22 +94,38 @@ impl McpServerManager {
         } else {
             initial.port
         };
+        let log_path = audit_log_path(&app);
+        let loaded_logs = log_path
+            .as_deref()
+            .map(|p| load_audit_logs(p, now_ms(), MCP_LOG_RETENTION_MS, MAX_MCP_LOGS))
+            .unwrap_or_else(|| VecDeque::with_capacity(64));
+        let next_seq = loaded_logs
+            .iter()
+            .map(|e| e.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        let loaded_count = loaded_logs.len() as u64;
+
         let state = Arc::new(Mutex::new(McpRuntimeState {
             settings: McpSettings { port, ..initial },
             running: false,
             bound_port: port,
             last_error: None,
-            total_requests: 0,
+            total_requests: loaded_count,
             sse_sessions: HashMap::new(),
             mcp_stream_senders: Vec::new(),
-            logs: VecDeque::with_capacity(64),
+            logs: loaded_logs,
+            log_path,
+            appends_since_compact: 0,
+            dirty_for_compact: false,
         }));
         let mgr = Self {
             app,
             device_mgr,
             state,
             server: Mutex::new(None),
-            seq: Arc::new(AtomicU64::new(1)),
+            seq: Arc::new(AtomicU64::new(next_seq)),
         };
         if mgr.state.lock().unwrap().settings.enabled {
             let _ = mgr.start_listener();
@@ -119,8 +143,18 @@ impl McpServerManager {
     }
 
     pub fn clear_logs(&self) {
-        let mut s = self.state.lock().unwrap();
-        s.logs.clear();
+        let status = {
+            let mut s = self.state.lock().unwrap();
+            s.logs.clear();
+            s.appends_since_compact = 0;
+            s.dirty_for_compact = false;
+            if let Some(ref path) = s.log_path {
+                let _ = clear_audit_logs(path);
+            }
+            drop(s);
+            build_status(&self.state)
+        };
+        let _ = self.app.emit("mcp-state", &status);
     }
 
     pub fn update_settings(&self, mut next: McpSettings) -> Result<McpServerStatus, String> {
@@ -302,10 +336,35 @@ pub(crate) fn record_mcp_log(
     let status = {
         let mut s = state.lock().unwrap();
         s.total_requests = s.total_requests.saturating_add(1);
-        if s.logs.len() >= MAX_MCP_LOGS {
+        let cutoff_ms = entry.timestamp_ms.saturating_sub(MCP_LOG_RETENTION_MS);
+        let mut pruned = false;
+        while s
+            .logs
+            .front()
+            .is_some_and(|oldest| oldest.timestamp_ms < cutoff_ms)
+        {
             s.logs.pop_front();
+            pruned = true;
+        }
+        while s.logs.len() >= MAX_MCP_LOGS {
+            s.logs.pop_front();
+            pruned = true;
+        }
+        if pruned {
+            s.dirty_for_compact = true;
         }
         s.logs.push_back(entry.clone());
+        s.appends_since_compact = s.appends_since_compact.saturating_add(1);
+
+        if let Some(path) = s.log_path.clone() {
+            if s.dirty_for_compact && s.appends_since_compact >= COMPACT_EVERY_APPENDS {
+                let _ = rewrite_audit_logs(&path, &s.logs);
+                s.appends_since_compact = 0;
+                s.dirty_for_compact = false;
+            } else {
+                let _ = append_audit_log(&path, &entry);
+            }
+        }
         drop(s);
         build_status(state)
     };

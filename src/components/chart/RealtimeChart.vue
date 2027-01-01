@@ -167,12 +167,6 @@ function handleExportPng() {
 
     <!-- 主体波形区（多轨同步共享时间轴与纵向十字光标） -->
     <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-      <ChartSelectionStats
-        :stats="selectionStats"
-        :collapsed="statsCollapsed"
-        @update:collapsed="(v) => (statsCollapsed = v)"
-        @close="resetZoom"
-      />
 
       <!-- 轨 1：分轨时为「电压 V 独立轨」；叠图时为「电压+电流主轨」 -->
       <div
@@ -284,6 +278,14 @@ function handleExportPng() {
       @update:y-scale-mode="(v) => (yScaleMode = v)"
       @update:show-aux-track="(v) => (showAuxTrack = v)"
       @update:aux-channel="(v) => (auxChannel = v)"
+    />
+
+    <!-- 选区测量独立可拖拽浮窗（不占用、不压缩主波形布局） -->
+    <ChartSelectionStats
+      :stats="selectionStats"
+      :collapsed="statsCollapsed"
+      @update:collapsed="(v) => (statsCollapsed = v)"
+      @close="resetZoom"
     />
   </div>
 </template>

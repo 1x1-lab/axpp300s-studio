@@ -3,6 +3,18 @@ export function fmtTimeMs(ms: number): string {
   return `${d.toLocaleTimeString("zh-CN", { hour12: false })}.${String(d.getMilliseconds()).padStart(3, "0")}`;
 }
 
+export function fmtDateTimeMs(ms: number): string {
+  const d = new Date(ms);
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${mo}-${day} ${fmtTimeMs(ms)}`;
+}
+
+export function fmtFullDateTimeMs(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${fmtDateTimeMs(ms)}`;
+}
+
 export function fmtTimeSec(ms: number): string {
   return new Date(ms).toLocaleTimeString("zh-CN", { hour12: false });
 }

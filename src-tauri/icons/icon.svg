@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a2a48" />
+      <stop offset="100%" stop-color="#0c1526" />
+    </linearGradient>
+    <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="55%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#0891b2" />
+    </linearGradient>
+    <linearGradient id="bolt-grad" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="48%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+  </defs>
+
+  <!-- 外圈严格对齐 1/16 像素网格（外沿 32、内沿 64），在 16/32/48/64/128/256px 下边界锐利无发虚 -->
+  <rect
+    x="48"
+    y="48"
+    width="416"
+    height="416"
+    rx="96"
+    fill="url(#bg-grad)"
+    stroke="url(#ring-grad)"
+    stroke-width="32"
+  />
+
+  <!-- 居中电源闪电：水平折边对齐 7/16 与 9/16 像素网格，小尺寸托盘/任务栏同样清晰锐利 -->
+  <polygon
+    points="288,96 144,288 240,288 224,416 368,224 272,224"
+    fill="url(#bolt-grad)"
+  />
+</svg>
