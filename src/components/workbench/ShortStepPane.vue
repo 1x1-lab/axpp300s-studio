@@ -21,12 +21,8 @@ const NUDGE_DELTAS = [-0.5, -0.1, 0.1, 0.5];
         :key="a"
         type="button"
         :disabled="!conn.status.connected || a > props.maxI"
-        class="inline-flex h-7 items-center justify-center rounded-md border font-mono-num text-xs font-semibold transition active:scale-95 disabled:opacity-30"
-        :class="
-          Math.abs(shortStore.injectCurrentA - a) < 0.01
-            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#232a38] dark:text-zinc-50'
-            : 'border-zinc-200 bg-zinc-50 text-zinc-700 enabled:hover:border-zinc-400 enabled:hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-[#171b24]'
-        "
+        :data-active="Math.abs(shortStore.injectCurrentA - a) < 0.01 || undefined"
+        class="pill-chip inline-flex h-7 items-center justify-center rounded-md font-mono-num text-xs font-semibold active:scale-95 disabled:opacity-30"
         @click="shortStore.applyStepCurrent(a)"
       >
         <span>{{ a.toFixed(1) }}A</span>
@@ -39,7 +35,7 @@ const NUDGE_DELTAS = [-0.5, -0.1, 0.1, 0.5];
         :key="d"
         type="button"
         :disabled="!conn.status.connected || shortStore.injectCurrentA <= 0.05 + 1e-9"
-        class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
+        class="nudge-btn inline-flex h-7 items-center justify-center rounded font-mono-num text-[11px] font-medium"
         @click="shortStore.applyStepCurrent(shortStore.injectCurrentA + d)"
       >
         <span>{{ d }}</span>
@@ -54,7 +50,7 @@ const NUDGE_DELTAS = [-0.5, -0.1, 0.1, 0.5];
         :key="d"
         type="button"
         :disabled="!conn.status.connected || shortStore.injectCurrentA >= props.maxI - 1e-9"
-        class="inline-flex h-7 items-center justify-center rounded border border-zinc-200 bg-white font-mono-num text-[11px] font-medium text-zinc-600 transition enabled:hover:border-zinc-400 enabled:hover:bg-zinc-100 enabled:hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-800 dark:bg-[#14171f] dark:text-zinc-400 dark:enabled:hover:border-zinc-600 dark:enabled:hover:bg-zinc-800 dark:enabled:hover:text-zinc-100"
+        class="nudge-btn inline-flex h-7 items-center justify-center rounded font-mono-num text-[11px] font-medium"
         @click="shortStore.applyStepCurrent(shortStore.injectCurrentA + d)"
       >
         <span>+{{ d }}</span>

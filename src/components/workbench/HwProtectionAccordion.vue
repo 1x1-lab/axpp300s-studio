@@ -122,8 +122,8 @@ async function submitField(f: GuardField) {
                 bold
                 :width-class="
                   dirty[f.key]
-                    ? 'w-[66px] rounded-none rounded-l border-r-0 border-blue-600 pl-1 focus:border-blue-600 dark:border-sky-400 dark:focus:border-sky-400'
-                    : 'w-[66px] rounded-none rounded-l border-r-0 pl-1'
+                    ? 'action-input-field is-dirty w-[66px] pl-1'
+                    : 'action-input-field w-[66px] pl-1'
                 "
                 :title="f.title"
                 @update:model-value="(v) => (draft[f.key] = String(v))"
@@ -133,13 +133,9 @@ async function submitField(f: GuardField) {
               <button
                 type="button"
                 :disabled="!conn.status.connected"
+                :data-dirty="dirty[f.key] || undefined"
                 :title="`设定 ${f.title} (Enter)`"
-                class="inline-flex h-6 shrink-0 items-center justify-center rounded-r border px-2 text-[10.5px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-35"
-                :class="
-                  dirty[f.key]
-                    ? 'border-blue-600 bg-blue-600 text-white enabled:hover:border-blue-700 enabled:hover:bg-blue-700 dark:border-sky-400 dark:bg-sky-400 dark:text-zinc-950 dark:enabled:hover:border-sky-300 dark:enabled:hover:bg-sky-300'
-                    : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:border-zinc-700 enabled:hover:bg-zinc-700 dark:border-zinc-200 dark:bg-zinc-200 dark:text-zinc-950 dark:enabled:hover:border-white dark:enabled:hover:bg-white'
-                "
+                class="action-input-btn inline-flex h-6 shrink-0 items-center justify-center rounded-r px-2 text-[10.5px] font-semibold whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-35"
                 @click="submitField(f)"
               >
                 <span>设</span>

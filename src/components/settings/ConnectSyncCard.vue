@@ -41,7 +41,7 @@ const ctrl = useControlStore();
 
     <div class="grid grid-cols-2 gap-3 text-xs">
       <div
-        class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2.5"
       >
         <div class="min-w-0">
           <div class="font-medium text-zinc-900 dark:text-zinc-100">连接后自动覆盖配置</div>
@@ -56,7 +56,7 @@ const ctrl = useControlStore();
       </div>
 
       <div
-        class="flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2.5"
       >
         <div class="min-w-0">
           <div class="font-medium text-zinc-900 dark:text-zinc-100">下发前弹窗确认</div>
@@ -83,7 +83,7 @@ const ctrl = useControlStore();
     </div>
 
     <div
-      class="grid grid-cols-12 gap-2 rounded-md border border-zinc-200/80 bg-zinc-50/60 px-3 py-2 font-mono-num text-[11px] dark:border-zinc-800 dark:bg-[#0d0f14]"
+      class="grid grid-cols-12 gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2 font-mono-num text-[11px]"
     >
       <div class="col-span-8 flex flex-wrap items-center gap-1.5">
         <span class="font-sans text-[10px] font-medium text-zinc-400">已存硬件护栏：</span>
@@ -106,7 +106,7 @@ const ctrl = useControlStore();
         <span
           v-for="item in ctrl.setpointPreviewItems"
           :key="item.key"
-          class="rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10.5px] text-zinc-700 dark:border-zinc-700/80 dark:bg-[#14171f] dark:text-zinc-300"
+          class="rounded border border-line-default bg-surface-control px-1.5 py-0.5 text-[10.5px] text-ink-control"
         >
           {{ item.key.toUpperCase() }} {{ item.valueText }}
         </span>

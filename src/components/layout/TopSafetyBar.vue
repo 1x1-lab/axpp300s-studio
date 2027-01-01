@@ -79,7 +79,7 @@ async function handleConnectToggle() {
 
 <template>
   <header
-    class="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-2 dark:border-zinc-800/90 dark:bg-[#0d0f14]"
+    class="flex shrink-0 items-center justify-between gap-2 border-b border-line-subtle bg-surface-bar px-4 py-2"
   >
     <!-- 左侧：品牌标识与串口连接 -->
     <div class="flex min-w-0 items-center gap-2">
@@ -180,25 +180,24 @@ async function handleConnectToggle() {
         class="inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition"
         :class="
           props.inSettings
-            ? 'border-zinc-900 bg-zinc-100 text-zinc-950 dark:border-zinc-400 dark:bg-zinc-800/90 dark:text-zinc-100'
+            ? 'border-line-strong bg-surface-muted text-ink-primary'
             : mcp.status.last_error
               ? 'border-red-300 bg-red-50/70 text-red-700 hover:border-red-400 hover:bg-red-50 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-400 dark:hover:border-red-400/70 dark:hover:bg-red-500/15'
-              : mcp.status.running
-                ? 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-[#13161d] dark:text-zinc-200 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-white'
-                : 'border-zinc-300 bg-white text-zinc-500 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-800 dark:border-zinc-800 dark:bg-[#13161d] dark:text-zinc-500 dark:hover:border-zinc-600 dark:hover:bg-[#1c202a] dark:hover:text-zinc-300'
+              : 'topbar-pill'
         "
+        :data-active="mcp.status.running || undefined"
         @click="emit('open-settings')"
       >
         <span
-          class="h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full"
-          :class="
+          class="status-dot h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full"
+          :data-tone="
             mcp.status.running
               ? mcp.status.allow_control
-                ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]'
-                : 'bg-amber-500'
+                ? 'ok'
+                : 'warn'
               : mcp.status.last_error
-                ? 'bg-red-500'
-                : 'bg-zinc-400 dark:bg-zinc-600'
+                ? 'danger'
+                : 'muted'
           "
         />
         <Bot class="h-3.5 w-3.5 shrink-0" />

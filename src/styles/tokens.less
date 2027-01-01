@@ -1,0 +1,260 @@
+// ==================== 皮肤设计令牌（浅色默认 / 深色 .dark 覆写） ====================
+// 后续如需定制新皮肤，只需在根元素追加对应主题选择器（如 html[data-skin="..."]）覆写下方 CSS 变量即可，
+// 包括所有语义背景/边框/文字工具类、基础控件、业务状态以及 uPlot / Canvas 波形配色均会自动同步生效。
+
+:root {
+  // 表面色（与 tailwind.css @theme inline 映射为 bg-surface-*）
+  --surface-app: #f4f5f7;
+  --surface-hud: #f8f9fb;
+  --surface-drawer: #fafafa;
+  --surface-bar: #ffffff;
+  --surface-card: #ffffff;
+  --surface-card-overlay: rgba(255, 255, 255, 0.95);
+  --surface-inset: #fafafa;
+  --surface-subtle: rgba(250, 250, 250, 0.7);
+  --surface-segmented: #f4f4f5;
+  --surface-control: #ffffff;
+  --surface-hover: #ffffff;
+  --surface-control-hover: #fafafa;
+  --surface-ghost-hover: #f4f4f5;
+  --surface-select: #ffffff;
+  --surface-active: #18181b;
+  --surface-selected: #18181b;
+  --surface-muted: #f4f4f5;
+
+  // 边框色（与 tailwind.css @theme inline 映射为 border-line-*）
+  --line-hairline: #f4f4f5;
+  --border-subtle: #e4e4e7;
+  --border-default: #d4d4d8;
+  --border-hover: #a1a1aa;
+  --border-strong: #18181b;
+
+  // 文字色（与 tailwind.css @theme inline 映射为 text-ink-*）
+  --text-primary: #09090b;
+  --text-secondary: #27272a;
+  --text-control: #3f3f46;
+  --text-muted: #71717a;
+  --text-subtle: #a1a1aa;
+  --ink-accent: #2563eb;
+
+  // 阴影与内高光
+  --shadow-floating: 0 10px 30px -8px rgba(0, 0, 0, 0.18);
+  --shadow-drawer: 0 -12px 32px rgba(0, 0, 0, 0.12);
+  --shadow-card-subtle: 0 1px 1px rgba(0, 0, 0, 0.02);
+  --shadow-selected-inset: none;
+
+  // 动作输入组（SetpointCard 应用 / HwProtectionAccordion 设）
+  --action-solid-bg: #18181b;
+  --action-solid-bg-hover: #3f3f46;
+  --action-solid-text: #ffffff;
+  --action-dirty-accent: #2563eb;
+  --action-dirty-accent-hover: #1d4ed8;
+  --action-dirty-text: #ffffff;
+
+  // 主动作 / 激活态按钮色
+  --btn-primary-bg: #18181b;
+  --btn-primary-bg-hover: #3f3f46;
+  --btn-primary-border: transparent;
+  --btn-primary-border-hover: transparent;
+  --btn-primary-text: #ffffff;
+  --btn-primary-text-hover: #ffffff;
+
+  --btn-active-bg: #18181b;
+  --btn-active-bg-hover: #27272a;
+  --btn-active-border: #18181b;
+  --btn-active-text: #ffffff;
+  --btn-active-ring: none;
+
+  --btn-amber-bg: #18181b;
+  --btn-amber-bg-hover: #3f3f46;
+  --btn-amber-border: #18181b;
+  --btn-amber-border-hover: #3f3f46;
+  --btn-amber-text: #ffffff;
+
+  // 语义状态色（危险 / 警示 / 正常 / 信息 / 静默）
+  --tone-danger: #dc2626;
+  --tone-danger-strong: #b91c1c;
+  --tone-danger-dot: #ef4444;
+  --tone-danger-bg: #fef2f2;
+  --tone-danger-border: #fca5a5;
+  --tone-danger-alert-border: #f87171;
+  --tone-danger-btn-bg: #dc2626;
+  --tone-danger-btn-bg-hover: #b91c1c;
+  --tone-danger-btn-text: #ffffff;
+
+  --tone-warn: #d97706;
+  --tone-warn-dot: #f59e0b;
+  --tone-warn-bg: #fffbeb;
+  --tone-warn-border: #fcd34d;
+  --tone-warn-card-border: rgba(251, 191, 36, 0.8);
+  --tone-warn-alert-border: #fbbf24;
+
+  --tone-ok: #059669;
+  --tone-ok-strong: #047857;
+  --tone-ok-dot: #10b981;
+  --tone-ok-bg: #ecfdf5;
+  --tone-ok-border: #6ee7b7;
+  --tone-ok-card-border: #10b981;
+  --tone-ok-card-ring: rgba(16, 185, 129, 0.4);
+  --tone-ok-btn-bg: #059669;
+  --tone-ok-btn-bg-hover: #047857;
+  --tone-ok-btn-text: #ffffff;
+  --tone-ok-outline-border: rgba(5, 150, 105, 0.45);
+  --tone-ok-outline-bg: #ecfdf5;
+  --tone-ok-outline-text: #047857;
+  --tone-ok-outline-hover-bg: #059669;
+  --tone-ok-outline-hover-text: #ffffff;
+
+  --tone-info: #0284c7;
+  --tone-info-icon: #0ea5e9;
+  --tone-info-hover-border: #0ea5e9;
+
+  --tone-muted-text: #a1a1aa;
+  --tone-muted-dot: #d4d4d8;
+  --tone-offline-bg: #fafafa;
+  --tone-offline-border: #e4e4e7;
+  --tone-offline-text: #71717a;
+  --tone-offline-dot: #a1a1aa;
+  --tone-standby-bg: #f4f4f5;
+  --tone-standby-border: #d4d4d8;
+  --tone-standby-text: #3f3f46;
+  --tone-standby-dot: #71717a;
+
+  // 图表 / Canvas / PNG 导出统一样式令牌（JS 通过 getComputedStyle 读取）
+  --chart-bg: #ffffff;
+  --chart-divider: #e4e4e7;
+  --chart-axis: #71717a;
+  --chart-grid: rgba(24, 24, 27, 0.07);
+  --chart-v: #18181b;
+  --chart-i: #2563eb;
+  --chart-i-fill: rgba(37, 99, 235, 0.07);
+  --chart-r: #dc2626;
+  --chart-p: #d97706;
+  --chart-t: #059669;
+  --chart-dot-inactive: #d4d4d8;
+  --chart-font: 11px "JetBrains Mono", Consolas, monospace;
+}
+
+.dark {
+  --surface-app: #090a0d;
+  --surface-hud: #090a0d;
+  --surface-drawer: #090a0d;
+  --surface-bar: #0d0f14;
+  --surface-card: #111318;
+  --surface-card-overlay: rgba(17, 19, 24, 0.95);
+  --surface-inset: #0d0f14;
+  --surface-subtle: #0d0f14;
+  --surface-segmented: #0d0f14;
+  --surface-control: #14171f;
+  --surface-hover: #171b24;
+  --surface-control-hover: #1c202a;
+  --surface-ghost-hover: #27272a;
+  --surface-select: #13161d;
+  --surface-active: #232a38;
+  --surface-selected: #1e2533;
+  --surface-muted: #18181b;
+
+  --line-hairline: rgba(39, 39, 42, 0.7);
+  --border-subtle: rgba(39, 39, 42, 0.9);
+  --border-default: #3f3f46;
+  --border-hover: #52525b;
+  --border-strong: #d4d4d8;
+
+  --text-primary: #fafafa;
+  --text-secondary: #e4e4e7;
+  --text-control: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-subtle: #71717a;
+  --ink-accent: #38bdf8;
+
+  --shadow-floating: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+  --shadow-drawer: 0 -16px 42px rgba(0, 0, 0, 0.65);
+  --shadow-card-subtle: none;
+  --shadow-selected-inset: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  --action-solid-bg: #e4e4e7;
+  --action-solid-bg-hover: #ffffff;
+  --action-solid-text: #09090b;
+  --action-dirty-accent: #38bdf8;
+  --action-dirty-accent-hover: #7dd3fc;
+  --action-dirty-text: #09090b;
+
+  --btn-primary-bg: #283040;
+  --btn-primary-bg-hover: #333d52;
+  --btn-primary-border: rgba(113, 113, 122, 0.75);
+  --btn-primary-border-hover: #a1a1aa;
+  --btn-primary-text: #fafafa;
+  --btn-primary-text-hover: #ffffff;
+
+  --btn-active-bg: #232a38;
+  --btn-active-bg-hover: #2b3344;
+  --btn-active-border: rgba(161, 161, 170, 0.8);
+  --btn-active-text: #fafafa;
+  --btn-active-ring: inset 0 0 0 1px rgba(113, 113, 122, 0.65);
+
+  --btn-amber-bg: rgba(245, 158, 11, 0.15);
+  --btn-amber-bg-hover: rgba(245, 158, 11, 0.25);
+  --btn-amber-border: rgba(245, 158, 11, 0.5);
+  --btn-amber-border-hover: rgba(251, 191, 36, 0.75);
+  --btn-amber-text: #fcd34d;
+
+  --tone-danger: #f87171;
+  --tone-danger-strong: #f87171;
+  --tone-danger-dot: #ef4444;
+  --tone-danger-bg: rgba(239, 68, 68, 0.15);
+  --tone-danger-border: rgba(239, 68, 68, 0.5);
+  --tone-danger-alert-border: rgba(239, 68, 68, 0.6);
+  --tone-danger-btn-bg: #dc2626;
+  --tone-danger-btn-bg-hover: #ef4444;
+  --tone-danger-btn-text: #ffffff;
+
+  --tone-warn: #fbbf24;
+  --tone-warn-dot: #f59e0b;
+  --tone-warn-bg: rgba(245, 158, 11, 0.12);
+  --tone-warn-border: rgba(245, 158, 11, 0.45);
+  --tone-warn-card-border: rgba(245, 158, 11, 0.5);
+  --tone-warn-alert-border: rgba(245, 158, 11, 0.5);
+
+  --tone-ok: #34d399;
+  --tone-ok-strong: #34d399;
+  --tone-ok-dot: #10b981;
+  --tone-ok-bg: rgba(16, 185, 129, 0.1);
+  --tone-ok-border: rgba(16, 185, 129, 0.4);
+  --tone-ok-card-border: #34d399;
+  --tone-ok-card-ring: rgba(16, 185, 129, 0.4);
+  --tone-ok-btn-bg: #10b981;
+  --tone-ok-btn-bg-hover: #34d399;
+  --tone-ok-btn-text: #09090b;
+  --tone-ok-outline-border: rgba(16, 185, 129, 0.45);
+  --tone-ok-outline-bg: rgba(16, 185, 129, 0.1);
+  --tone-ok-outline-text: #34d399;
+  --tone-ok-outline-hover-bg: #10b981;
+  --tone-ok-outline-hover-text: #09090b;
+
+  --tone-info: #38bdf8;
+  --tone-info-icon: #0ea5e9;
+  --tone-info-hover-border: #38bdf8;
+
+  --tone-muted-text: #52525b;
+  --tone-muted-dot: #3f3f46;
+  --tone-offline-bg: #18181b;
+  --tone-offline-border: #27272a;
+  --tone-offline-text: #a1a1aa;
+  --tone-offline-dot: #52525b;
+  --tone-standby-bg: #18181b;
+  --tone-standby-border: #3f3f46;
+  --tone-standby-text: #d4d4d8;
+  --tone-standby-dot: #a1a1aa;
+
+  --chart-bg: #111318;
+  --chart-divider: #27272a;
+  --chart-axis: #71717a;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --chart-v: #f4f4f5;
+  --chart-i: #38bdf8;
+  --chart-i-fill: rgba(56, 189, 248, 0.08);
+  --chart-r: #f87171;
+  --chart-p: #fbbf24;
+  --chart-t: #34d399;
+  --chart-dot-inactive: #3f3f46;
+}

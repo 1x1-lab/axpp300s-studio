@@ -25,8 +25,8 @@ const shortStore = useShortDebugStore();
           v-for="sc in MOCK_LOAD_SCENARIOS"
           :key="sc.id"
           type="button"
-          class="h-10 rounded-md border border-zinc-300 bg-white text-xs font-medium text-zinc-800 transition dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-200"
-          :class="sc.drawerHoverClass"
+          class="tone-hover-btn h-10 rounded-md border border-line-default bg-surface-card text-xs font-medium text-ink-secondary transition"
+          :data-tone="sc.drawerHoverTone"
           @click="shortStore.setMockProfile(sc.profile)"
         >
           <span>{{ sc.drawerLabel }}</span>

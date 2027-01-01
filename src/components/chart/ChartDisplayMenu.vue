@@ -40,7 +40,7 @@ const auxOptions = computed<UiSegmentedOption[]>(() =>
   props.auxChannelItems.map((ch) => ({
     value: ch.key,
     label: ch.label,
-    dotClass: ch.dotClass,
+    dotChannel: ch.key,
   }))
 );
 
@@ -73,7 +73,7 @@ onClickOutside(
         v-if="props.open"
         ref="menuRef"
         :style="floatingStyles"
-        class="fixed z-[70] w-[236px] space-y-2.5 rounded-lg border border-zinc-200 bg-white bg-clip-padding p-3 text-xs shadow-xl dark:border-zinc-700/90 dark:bg-[#14171f]"
+        class="ui-popover fixed z-[70] w-[236px] space-y-2.5 rounded-lg bg-clip-padding p-3 text-xs shadow-xl"
       >
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold tracking-[0.06em] text-zinc-900 uppercase dark:text-zinc-100">

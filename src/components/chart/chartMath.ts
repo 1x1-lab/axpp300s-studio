@@ -3,16 +3,30 @@ import type { TelemetryPoint } from "../../stores/telemetry";
 import type { ChartAuxChannel, ChartWindowSec, ChartYScaleMode } from "../../types/power";
 import type { ChartThemeColors, SelectionStats } from "./chartTypes";
 
-export function getThemeColors(darkMode: boolean): ChartThemeColors {
+function readCssToken(style: CSSStyleDeclaration | null, name: string, fallback: string): string {
+  const val = style?.getPropertyValue(name).trim();
+  return val || fallback;
+}
+
+/**
+ * 统一从 Less 皮肤令牌（src/styles/tokens.less 中的 --chart-* CSS 变量）读取图表与 Canvas 配色及字体，
+ * 确保后续定制皮肤时 Canvas 波形、网格、游标光晕与 PNG 导出同步生效。
+ */
+export function getThemeColors(): ChartThemeColors {
+  const style =
+    typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null;
   return {
-    axisStroke: "#71717a",
-    gridStroke: darkMode ? "rgba(255,255,255,0.06)" : "rgba(24,24,27,0.07)",
-    colV: darkMode ? "#f4f4f5" : "#18181b",
-    colI: darkMode ? "#38bdf8" : "#2563eb",
-    fillI: darkMode ? "rgba(56,189,248,0.08)" : "rgba(37,99,235,0.07)",
-    colR: darkMode ? "#f87171" : "#dc2626",
-    colP: darkMode ? "#fbbf24" : "#d97706",
-    colT: darkMode ? "#34d399" : "#059669",
+    bg: readCssToken(style, "--chart-bg", "Canvas"),
+    divider: readCssToken(style, "--chart-divider", "GrayText"),
+    axisFont: readCssToken(style, "--chart-font", "11px monospace"),
+    axisStroke: readCssToken(style, "--chart-axis", "GrayText"),
+    gridStroke: readCssToken(style, "--chart-grid", "transparent"),
+    colV: readCssToken(style, "--chart-v", "CanvasText"),
+    colI: readCssToken(style, "--chart-i", "CanvasText"),
+    fillI: readCssToken(style, "--chart-i-fill", "transparent"),
+    colR: readCssToken(style, "--chart-r", "CanvasText"),
+    colP: readCssToken(style, "--chart-p", "CanvasText"),
+    colT: readCssToken(style, "--chart-t", "CanvasText"),
   };
 }
 

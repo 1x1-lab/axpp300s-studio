@@ -67,7 +67,6 @@ const overlayMainChannelItems = computed<OverlayChannelItem[]>(() => [
     axisHint: "左轴",
     active: showV.value,
     value: voltageReadout.value,
-    dotClass: "bg-zinc-900 dark:bg-zinc-100",
     toggle: () => (showV.value = !showV.value),
   },
   {
@@ -76,7 +75,6 @@ const overlayMainChannelItems = computed<OverlayChannelItem[]>(() => [
     axisHint: "右轴",
     active: showI.value,
     value: currentReadout.value,
-    dotClass: "bg-blue-600 dark:bg-sky-400",
     toggle: () => (showI.value = !showI.value),
   },
 ]);
@@ -89,21 +87,18 @@ const auxChannelItems = computed<AuxChannelItem[]>(() => {
       label: "阻抗",
       unit: "Ω",
       value: pt ? fmtOhm(pt.resistanceOhm) : "--",
-      dotClass: "bg-red-600 dark:bg-red-400",
     },
     {
       key: "p",
       label: "功率",
       unit: "W",
       value: pt ? `${pt.powerW.toFixed(2)}W` : "--",
-      dotClass: "bg-amber-600 dark:bg-amber-400",
     },
     {
       key: "t",
       label: "温度",
       unit: "℃",
       value: pt ? `${pt.tempC.toFixed(1)}℃` : "--",
-      dotClass: "bg-emerald-600 dark:bg-emerald-400",
     },
   ];
 });
@@ -125,12 +120,6 @@ const auxUnitTag = computed(() =>
   auxChannel.value === "r" ? "R_EQ · Ω" : auxChannel.value === "p" ? "POUT · W" : "TEMP · ℃"
 );
 
-const canvasCursorClass = computed(() =>
-  tel.history.length < 2
-    ? "[&_.u-over]:!cursor-default [&_.u-select]:!hidden"
-    : "[&_.u-over]:cursor-crosshair"
-);
-
 async function handleExportCsv() {
   if (tel.history.length === 0) {
     ctrl.notify("暂无采样数据可导出", "warn");
@@ -140,13 +129,13 @@ async function handleExportCsv() {
 }
 
 function handleExportPng() {
-  exportStackedWaveformPng(getActiveCanvases(), props.darkMode, ctrl.notify);
+  exportStackedWaveformPng(getActiveCanvases(), ctrl.notify);
 }
 </script>
 
 <template>
   <div
-    class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800/90 dark:bg-[#111318]"
+    class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-line-subtle bg-surface-card"
   >
     <ChartToolbar
       ref="toolbarRef"
@@ -186,7 +175,7 @@ function handleExportPng() {
           channel-tag="CH1"
           single-label="输出电压"
           :single-value="voltageReadout"
-          single-dot-class="bg-zinc-900 dark:bg-zinc-100"
+          single-channel="v"
           :right-text="primaryRightMeta.text"
           :right-mono="primaryRightMeta.mono"
           :right-active="primaryRightMeta.active"
@@ -202,8 +191,8 @@ function handleExportPng() {
 
         <div
           ref="primaryContainer"
-          class="relative min-h-0 flex-1 overflow-hidden"
-          :class="canvasCursorClass"
+          class="chart-canvas-wrap relative min-h-0 flex-1 overflow-hidden"
+          :data-has-data="tel.history.length >= 2"
         >
           <div
             v-if="tel.history.length === 0 && trackLayout === 'overlay'"
@@ -224,15 +213,15 @@ function handleExportPng() {
           channel-tag="CH2"
           single-label="输出电流"
           :single-value="currentReadout"
-          single-dot-class="bg-blue-600 dark:bg-sky-400"
+          single-channel="i"
           single-value-class="text-blue-600 dark:text-sky-400"
           right-text="IOUT · A"
         />
 
         <div
           ref="currentContainer"
-          class="relative min-h-0 flex-1 overflow-hidden"
-          :class="canvasCursorClass"
+          class="chart-canvas-wrap relative min-h-0 flex-1 overflow-hidden"
+          :data-has-data="tel.history.length >= 2"
         >
           <div
             v-if="tel.history.length === 0"
@@ -259,8 +248,8 @@ function handleExportPng() {
 
         <div
           ref="auxContainer"
-          class="relative min-h-0 flex-1 overflow-hidden"
-          :class="canvasCursorClass"
+          class="chart-canvas-wrap relative min-h-0 flex-1 overflow-hidden"
+          :data-has-data="tel.history.length >= 2"
         />
       </div>
     </div>

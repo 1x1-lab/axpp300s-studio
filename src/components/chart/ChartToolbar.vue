@@ -87,12 +87,9 @@ defineExpose({ displayBtnRef });
         type="button"
         :title="props.displaySummaryText"
         :aria-expanded="props.displayMenuOpen"
-        class="inline-flex h-7 items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition"
-        :class="
-          props.displayMenuOpen
-            ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#232a38] dark:text-zinc-50'
-            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-700/90 dark:bg-[#14171f] dark:text-zinc-300 dark:hover:border-zinc-500 dark:hover:bg-[#1c202a] dark:hover:text-zinc-100'
-        "
+        data-surface="control"
+        :data-active="props.displayMenuOpen || undefined"
+        class="pill-chip inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium"
         @click="emit('toggle-display-menu')"
       >
         <SlidersHorizontal class="h-3 w-3 shrink-0" />
@@ -124,7 +121,7 @@ defineExpose({ displayBtnRef });
 
       <!-- 导出与清空组合条 -->
       <div
-        class="inline-flex h-7 items-center overflow-hidden rounded-md border border-zinc-200 bg-white dark:border-zinc-700/90 dark:bg-[#14171f]"
+        class="inline-flex h-7 items-center overflow-hidden rounded-md border border-line-subtle bg-surface-control"
       >
         <button
           type="button"

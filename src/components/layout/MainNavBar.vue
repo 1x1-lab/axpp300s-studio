@@ -36,33 +36,23 @@ const {
   deps: [() => shortStore.injection.running],
 });
 
-const statusBadge = computed(() => {
+const statusBadge = computed<{
+  text: string;
+  state: "offline" | "standby" | "cc" | "cv";
+}>(() => {
   if (!conn.status.connected) {
-    return {
-      text: "OFFLINE",
-      cls: "border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400",
-      dot: "bg-zinc-400 dark:bg-zinc-600",
-    };
+    return { text: "OFFLINE", state: "offline" };
   }
   if (!tel.outputOn) {
     return {
       text: conn.status.is_mock ? "SIM · IDLE" : "STANDBY",
-      cls: "border-zinc-300 bg-zinc-100 text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300",
-      dot: "bg-zinc-500 dark:bg-zinc-400",
+      state: "standby",
     };
   }
   if (tel.mode === "CC") {
-    return {
-      text: "CC · LIMIT",
-      cls: "border-red-300 bg-red-50 text-red-700 dark:border-red-500/50 dark:bg-red-500/15 dark:text-red-400",
-      dot: "bg-red-500 animate-pulse",
-    };
+    return { text: "CC · LIMIT", state: "cc" };
   }
-  return {
-    text: "CV · OK",
-    cls: "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400",
-    dot: "bg-emerald-500",
-  };
+  return { text: "CV · OK", state: "cv" };
 });
 
 const NAV_ITEMS: Array<{ id: MainTab; label: string }> = [
@@ -75,13 +65,13 @@ const NAV_ITEMS: Array<{ id: MainTab; label: string }> = [
 <template>
   <!-- 极简任务导航栏 + 右侧固定宽度的状态与主输出控制区（永不换行/移位） -->
   <nav
-    class="flex shrink-0 items-center justify-between gap-2 border-b border-zinc-200 bg-white px-4 py-1.5 dark:border-zinc-800/90 dark:bg-[#0d0f14]"
+    class="flex shrink-0 items-center justify-between gap-2 border-b border-line-subtle bg-surface-bar px-4 py-1.5"
   >
     <div ref="navContainerRef" class="relative flex shrink-0 items-center gap-1">
       <div
         v-if="navPillVisible"
         aria-hidden="true"
-        class="pointer-events-none absolute top-0 bottom-0 rounded-md bg-zinc-900 dark:bg-[#232a38] dark:ring-1 dark:ring-inset dark:ring-zinc-500/65"
+        class="slide-pill pointer-events-none absolute top-0 bottom-0 rounded-md"
         :class="
           navPillAnimated
             ? 'transition-[transform,width] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]'
@@ -132,10 +122,10 @@ const NAV_ITEMS: Array<{ id: MainTab; label: string }> = [
       </button>
 
       <div
-        class="flex h-7 w-[112px] items-center justify-center gap-1.5 rounded-md border font-mono-num text-[11px] leading-none font-semibold tracking-wider"
-        :class="statusBadge.cls"
+        class="nav-status-badge flex h-7 w-[112px] items-center justify-center gap-1.5 rounded-md border font-mono-num text-[11px] leading-none font-semibold tracking-wider"
+        :data-state="statusBadge.state"
       >
-        <span class="h-1.5 w-1.5 shrink-0 rounded-full" :class="statusBadge.dot" />
+        <span class="nav-status-dot h-1.5 w-1.5 shrink-0 rounded-full" />
         <span class="translate-y-[0.5px] leading-none">{{ statusBadge.text }}</span>
       </div>
 

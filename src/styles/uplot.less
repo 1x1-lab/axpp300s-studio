@@ -26,3 +26,30 @@
     border-color: rgba(161, 161, 170, 0.35) !important;
   }
 }
+
+// 动态创建的十字游标叠加 Canvas 静态定位（原由 chartCursor.ts 内联 .style 设置）
+.uplot-cursor-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+// 波形画布悬停指针与空态隐藏选区
+.chart-canvas-wrap {
+  &[data-has-data="true"] .u-over {
+    cursor: crosshair;
+  }
+
+  &[data-has-data="false"] {
+    .u-over {
+      cursor: default !important;
+    }
+
+    .u-select {
+      display: none !important;
+    }
+  }
+}

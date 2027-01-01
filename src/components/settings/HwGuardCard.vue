@@ -211,7 +211,7 @@ const confirmRows = computed(() => {
 
       <!-- 2x3 硬件护栏草稿网格 -->
       <div
-        class="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-md border border-line-subtle bg-surface-subtle p-2.5 text-xs"
       >
         <div
           v-for="f in HW_FIELDS"
@@ -254,7 +254,7 @@ const confirmRows = computed(() => {
       :class="
         hasUnsavedChanges
           ? 'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/10'
-          : 'border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-[#0d0f14]'
+          : 'border-line-subtle bg-surface-subtle'
       "
     >
       <span
@@ -315,7 +315,7 @@ const confirmRows = computed(() => {
     <div class="space-y-3">
       <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
         <div
-          class="border-b border-zinc-100 bg-zinc-50 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14]"
+          class="border-b border-line-hairline bg-surface-inset px-3 py-1.5 text-[11px] font-medium text-ink-muted"
         >
           {{
             conn.status.connected

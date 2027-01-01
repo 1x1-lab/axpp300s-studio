@@ -264,12 +264,11 @@ async function confirmApply() {
             :key="rail.mv"
             type="button"
             :title="rail.label"
-            class="inline-flex h-6 items-center justify-center rounded border font-mono-num text-[11px] font-medium transition"
-            :class="
-              draft.ceiling_lock_enabled && draft.max_voltage_v === (rail.mv / 1000).toFixed(2)
-                ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#232a38] dark:text-zinc-50'
-                : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
+            :data-active="
+              (draft.ceiling_lock_enabled && draft.max_voltage_v === (rail.mv / 1000).toFixed(2)) ||
+              undefined
             "
+            class="pill-chip inline-flex h-6 items-center justify-center rounded font-mono-num text-[11px] font-medium"
             @click="selectRailPreset(rail.mv)"
           >
             <span>{{ shortRailLabel(rail.mv) }}</span>
@@ -279,7 +278,7 @@ async function confirmApply() {
 
       <!-- 2x3 参数草稿网格 -->
       <div
-        class="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="grid grid-cols-2 gap-x-3 gap-y-2.5 rounded-md border border-line-subtle bg-surface-subtle p-2.5 text-xs"
       >
         <div
           v-for="f in SAFETY_FIELDS"
@@ -347,7 +346,7 @@ async function confirmApply() {
       :class="
         hasUnsavedChanges
           ? 'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/10'
-          : 'border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-[#0d0f14]'
+          : 'border-line-subtle bg-surface-subtle'
       "
     >
       <span
@@ -415,7 +414,7 @@ async function confirmApply() {
 
       <div class="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
         <div
-          class="border-b border-zinc-100 bg-zinc-50 px-3 py-1.5 text-[11px] font-medium text-zinc-500 dark:border-zinc-800 dark:bg-[#0d0f14]"
+          class="border-b border-line-hairline bg-surface-inset px-3 py-1.5 text-[11px] font-medium text-ink-muted"
         >
           以下 {{ diffs.length }} 项护栏参数将被应用到 Rust 后端并持久保存：
         </div>
@@ -446,7 +445,7 @@ async function confirmApply() {
 
       <label
         v-if="derivedHwGuard"
-        class="flex cursor-pointer items-start gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-[11px] text-zinc-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300"
+        class="flex cursor-pointer items-start gap-2 rounded-md border border-line-subtle bg-surface-subtle px-3 py-2 text-[11px] text-ink-control"
       >
         <input
           v-model="confirmSyncHwGuard"

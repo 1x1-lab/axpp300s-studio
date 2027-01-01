@@ -150,7 +150,7 @@ const panelStyle = computed(() => ({
         v-if="props.stats"
         ref="panelRef"
         :style="panelStyle"
-        class="fixed z-30 overflow-hidden rounded-lg border border-zinc-200/95 bg-white/92 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.18)] backdrop-blur-md select-none dark:border-zinc-700/90 dark:bg-[#14171f]/92 dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)]"
+        class="floating-hud-panel fixed z-30 overflow-hidden rounded-lg backdrop-blur-md select-none"
         :class="[
           props.collapsed ? 'w-auto max-w-[360px]' : 'w-[272px]',
           isDragging ? 'ring-1 ring-zinc-900/20 dark:ring-sky-400/35' : '',
@@ -168,7 +168,7 @@ const panelStyle = computed(() => ({
             <GripVertical class="h-3.5 w-3.5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             <span class="shrink-0 font-semibold text-zinc-900 dark:text-zinc-100">选区测量</span>
             <span
-              class="inline-flex h-4 shrink-0 items-center rounded bg-zinc-900 px-1.5 font-mono-num text-[10px] font-semibold text-white dark:bg-[#232a38] dark:text-zinc-100 dark:ring-1 dark:ring-inset dark:ring-zinc-500/65"
+              class="active-chip-badge inline-flex h-4 shrink-0 items-center rounded px-1.5 font-mono-num text-[10px] font-semibold"
             >
               {{ props.stats.durationSec.toFixed(2) }}s
             </span>

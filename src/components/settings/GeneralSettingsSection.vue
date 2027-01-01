@@ -32,34 +32,41 @@ const pollRateOptions = [
   { hz: 20, period: "50ms", title: "20 Hz · 高速", desc: "高密度采样，适合 115200 捕获瞬态冲击与脉冲烧机" },
 ];
 
-const audioPreviewButtons = [
+const audioPreviewButtons: Array<{
+  key: string;
+  label: string;
+  tone: "info" | "warn" | "ok" | "danger";
+  hoverTone: "neutral" | "ok" | "danger";
+  checkIcon?: boolean;
+  play: () => void;
+}> = [
   {
     key: "connected",
     label: "试听：串口连接",
-    iconColor: "text-sky-500",
-    hoverClass: "hover:border-zinc-900 hover:text-zinc-950 dark:hover:border-zinc-500 dark:hover:text-zinc-100",
+    tone: "info",
+    hoverTone: "neutral",
     play: () => audioAlert.playConnected(),
   },
   {
     key: "cc",
     label: "试听：进入 CC 限流",
-    iconColor: "text-amber-500",
-    hoverClass: "hover:border-zinc-900 hover:text-zinc-950 dark:hover:border-zinc-500 dark:hover:text-zinc-100",
+    tone: "warn",
+    hoverTone: "neutral",
     play: () => audioAlert.playEnteredCc(),
   },
   {
     key: "cleared",
     label: "试听：短路解除",
-    iconColor: "text-emerald-500",
-    hoverClass: "hover:border-emerald-500 hover:text-emerald-700 dark:hover:border-emerald-400 dark:hover:text-emerald-400",
+    tone: "ok",
+    hoverTone: "ok",
     checkIcon: true,
     play: () => audioAlert.playShortCleared(),
   },
   {
     key: "warn",
     label: "试听：异常强告警",
-    iconColor: "text-red-500",
-    hoverClass: "hover:border-red-500 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-400",
+    tone: "danger",
+    hoverTone: "danger",
     play: () => audioAlert.playWarning(),
   },
 ];
@@ -82,7 +89,7 @@ const audioPreviewButtons = [
           </div>
         </div>
         <span
-          class="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono-num text-[10px] font-medium text-zinc-600 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-400"
+          class="rounded border border-line-subtle bg-surface-inset px-2 py-0.5 font-mono-num text-[10px] font-medium text-ink-muted"
         >
           {{ themeStore.label }}
         </span>
@@ -93,12 +100,8 @@ const audioPreviewButtons = [
           v-for="opt in themeOptions"
           :key="opt.mode"
           type="button"
-          class="flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition"
-          :class="
-            themeStore.mode === opt.mode
-              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
-              : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
-          "
+          :data-active="themeStore.mode === opt.mode || undefined"
+          class="choice-card flex flex-col items-start gap-1.5 rounded-md p-3 text-left"
           @click="themeStore.setMode(opt.mode)"
         >
           <div class="flex items-center gap-1.5 text-xs font-semibold">
@@ -107,14 +110,7 @@ const audioPreviewButtons = [
             <Moon v-else class="h-3.5 w-3.5 shrink-0" />
             <span>{{ opt.label }}</span>
           </div>
-          <div
-            class="text-[10px] leading-snug"
-            :class="
-              themeStore.mode === opt.mode
-                ? 'text-zinc-300 dark:text-zinc-400'
-                : 'text-zinc-400 dark:text-zinc-500'
-            "
-          >
+          <div class="choice-card-desc text-[10px] leading-snug">
             {{ opt.desc }}
           </div>
         </button>
@@ -139,12 +135,8 @@ const audioPreviewButtons = [
 
         <button
           type="button"
-          class="inline-flex h-7 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition"
-          :class="
-            tel.muted
-              ? 'border-zinc-300 bg-zinc-100 text-zinc-500 hover:border-zinc-500 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-400 dark:hover:border-zinc-500 dark:hover:bg-[#1c202a] dark:hover:text-zinc-200'
-              : 'border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-700 dark:border-emerald-500/45 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:border-emerald-400/70 dark:hover:bg-emerald-500/25'
-          "
+          :data-state="tel.muted ? 'muted' : 'active-ok'"
+          class="toggle-action-btn inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium"
           @click="tel.toggleMute()"
         >
           <VolumeX v-if="tel.muted" class="h-3.5 w-3.5" />
@@ -158,12 +150,12 @@ const audioPreviewButtons = [
           v-for="btn in audioPreviewButtons"
           :key="btn.key"
           type="button"
-          class="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-zinc-200 bg-zinc-50/70 px-3 text-xs font-medium text-zinc-700 transition hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:bg-[#171b24]"
-          :class="btn.hoverClass"
+          class="tone-hover-btn inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-line-subtle bg-surface-subtle px-3 text-xs font-medium text-ink-control transition hover:bg-surface-hover"
+          :data-tone="btn.hoverTone"
           @click="btn.play()"
         >
-          <CheckCircle2 v-if="btn.checkIcon" class="h-3.5 w-3.5" :class="btn.iconColor" />
-          <Volume2 v-else class="h-3.5 w-3.5" :class="btn.iconColor" />
+          <CheckCircle2 v-if="btn.checkIcon" class="tone-icon h-3.5 w-3.5" :data-tone="btn.tone" />
+          <Volume2 v-else class="tone-icon h-3.5 w-3.5" :data-tone="btn.tone" />
           <span>{{ btn.label }}</span>
         </button>
       </div>
@@ -189,7 +181,7 @@ const audioPreviewButtons = [
           </div>
         </div>
         <span
-          class="rounded border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-mono-num text-[10px] font-semibold text-zinc-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300"
+          class="rounded border border-line-subtle bg-surface-inset px-2 py-0.5 font-mono-num text-[10px] font-semibold text-ink-control"
         >
           {{ conn.status.poll_hz }} Hz
         </span>
@@ -200,35 +192,17 @@ const audioPreviewButtons = [
           v-for="opt in pollRateOptions"
           :key="opt.hz"
           type="button"
-          class="flex flex-col items-start gap-1.5 rounded-md border p-3 text-left transition"
-          :class="
-            conn.status.poll_hz === opt.hz
-              ? 'border-zinc-900 bg-zinc-900 text-white dark:border-zinc-500/80 dark:bg-[#1e2533] dark:text-zinc-50 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]'
-              : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-[#171b24]'
-          "
+          :data-active="conn.status.poll_hz === opt.hz || undefined"
+          class="choice-card flex flex-col items-start gap-1.5 rounded-md p-3 text-left"
           @click="conn.setPollHz(opt.hz)"
         >
           <div class="flex w-full items-center justify-between gap-2 text-xs font-semibold">
             <span class="font-mono-num">{{ opt.title }}</span>
-            <span
-              class="rounded px-1.5 py-0.5 font-mono-num text-[10px]"
-              :class="
-                conn.status.poll_hz === opt.hz
-                  ? 'bg-white/15 text-zinc-100 dark:bg-zinc-700/80 dark:text-zinc-100'
-                  : 'bg-zinc-200/70 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
-              "
-            >
+            <span class="choice-card-badge rounded px-1.5 py-0.5 font-mono-num text-[10px]">
               {{ opt.period }}
             </span>
           </div>
-          <div
-            class="text-[10px] leading-snug"
-            :class="
-              conn.status.poll_hz === opt.hz
-                ? 'text-zinc-300 dark:text-zinc-400'
-                : 'text-zinc-400 dark:text-zinc-500'
-            "
-          >
+          <div class="choice-card-desc text-[10px] leading-snug">
             {{ opt.desc }}
           </div>
         </button>

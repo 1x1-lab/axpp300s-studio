@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
+import { toast } from "vue-sonner";
 import { audioAlert } from "../services/audioAlert";
 import { isTauriEnv, tauriApi } from "../services/tauriApi";
 import type {
@@ -54,9 +55,6 @@ export const useControlStore = defineStore("control", () => {
   const overrideTriggerSource = ref<"connect" | "manual">("connect");
   const overriding = ref(false);
   const busy = ref(false);
-  const toastMessage = ref<string | null>(null);
-  const toastType = ref<"ok" | "error" | "warn">("ok");
-  let toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   const shadowPreviewItems = computed<ShadowPreviewItem[]>(() => {
     const s = shadow.value;
@@ -146,12 +144,13 @@ export const useControlStore = defineStore("control", () => {
   );
 
   function notify(msg: string, type: "ok" | "error" | "warn" = "ok") {
-    toastMessage.value = msg;
-    toastType.value = type;
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastMessage.value = null;
-    }, 3600);
+    if (type === "error") {
+      toast.error(msg, { duration: 4200 });
+    } else if (type === "warn") {
+      toast.warning(msg, { duration: 3800 });
+    } else {
+      toast.success(msg, { duration: 3200 });
+    }
   }
 
   function applyShadow(s: ShadowSettings) {
@@ -408,8 +407,6 @@ export const useControlStore = defineStore("control", () => {
     hwGuardPreviewItems,
     setpointPreviewItems,
     busy,
-    toastMessage,
-    toastType,
     notify,
     applyShadow,
     applyPresets,

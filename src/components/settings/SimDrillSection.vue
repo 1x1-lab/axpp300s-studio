@@ -46,12 +46,8 @@ async function handleMockConnect() {
         <button
           type="button"
           :disabled="conn.connecting"
-          class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-3.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-40"
-          :class="
-            conn.status.connected && conn.status.is_mock
-              ? 'border-emerald-600 bg-emerald-600 text-white enabled:hover:bg-emerald-700 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:text-emerald-300 dark:enabled:hover:border-emerald-400/75 dark:enabled:hover:bg-emerald-500/25'
-              : 'border-zinc-900 bg-zinc-900 text-white enabled:hover:bg-zinc-700 dark:border-zinc-500/75 dark:bg-[#283040] dark:text-zinc-50 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#333d52] dark:enabled:hover:text-white'
-          "
+          :data-state="conn.status.connected && conn.status.is_mock ? 'active-ok' : undefined"
+          class="toggle-action-btn inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-3.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40"
           @click="handleMockConnect"
         >
           <PlugZap class="h-3.5 w-3.5" />
@@ -61,7 +57,7 @@ async function handleMockConnect() {
 
       <div
         v-if="conn.status.is_mock"
-        class="grid grid-cols-4 gap-2 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 font-mono-num text-xs dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="grid grid-cols-4 gap-2 rounded-md border border-line-subtle bg-surface-subtle p-2.5 font-mono-num text-xs"
       >
         <div>
           <div class="text-[10px] text-zinc-400">VOUT</div>
@@ -106,11 +102,11 @@ async function handleMockConnect() {
           :key="sc.id"
           type="button"
           :disabled="!conn.status.is_mock"
-          class="flex flex-col items-start gap-1 rounded-md border border-zinc-200 bg-zinc-50/70 p-2.5 text-left transition enabled:hover:bg-white disabled:opacity-40 dark:border-zinc-800 dark:bg-[#0d0f14] dark:enabled:hover:bg-[#171b24]"
-          :class="sc.hoverBorderClass"
+          class="tone-hover-card flex flex-col items-start gap-1 rounded-md border border-line-subtle bg-surface-subtle p-2.5 text-left transition enabled:hover:bg-surface-hover disabled:opacity-40"
+          :data-tone="sc.tone"
           @click="shortStore.setMockProfile(sc.profile)"
         >
-          <span class="font-mono-num text-xs font-semibold" :class="sc.accentClass">
+          <span class="tone-accent font-mono-num text-xs font-semibold" :data-tone="sc.tone">
             {{ sc.ohmLabel }}
           </span>
           <span class="text-[11px] font-medium text-zinc-800 dark:text-zinc-200">{{ sc.title }}</span>

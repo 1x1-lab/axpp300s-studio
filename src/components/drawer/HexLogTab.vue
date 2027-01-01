@@ -56,7 +56,7 @@ async function sendManual() {
         <input
           v-model="rawInput"
           placeholder="输入十六进制帧，如 A5 08 01 00 09 5A"
-          class="h-7 w-64 rounded border border-zinc-300 bg-white px-2 font-mono-num text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-100 dark:focus:border-zinc-400"
+          class="ui-text-input h-7 w-64 rounded px-2 font-mono-num text-xs"
           @keydown.enter="sendManual"
         />
         <UiButton variant="primary" size="sm" :disabled="!conn.status.connected" @click="sendManual">
@@ -68,7 +68,7 @@ async function sendManual() {
           v-for="q in QUICK_FRAMES"
           :key="q.label"
           type="button"
-          class="inline-flex h-7 items-center justify-center rounded border border-zinc-300 bg-white px-2 font-mono-num text-[10px] text-zinc-600 hover:border-zinc-900 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111318] dark:text-zinc-400 dark:hover:border-zinc-400 dark:hover:text-zinc-100"
+          class="inline-flex h-7 items-center justify-center rounded border border-line-default bg-surface-card px-2 font-mono-num text-[10px] text-ink-muted hover:border-line-strong hover:text-ink-primary"
           @click="rawInput = q.hex"
         >
           <span>{{ q.label }}</span>
@@ -96,7 +96,7 @@ async function sendManual() {
     </div>
 
     <div
-      class="min-h-0 flex-1 overflow-y-auto rounded border border-zinc-200 bg-white p-2 font-mono-num text-[11px] dark:border-zinc-800 dark:bg-[#111318]"
+      class="min-h-0 flex-1 overflow-y-auto rounded border border-line-subtle bg-surface-card p-2 font-mono-num text-[11px]"
     >
       <div v-if="hexLog.entries.length === 0" class="py-12 text-center text-zinc-400 dark:text-zinc-600">
         NO FRAMES
@@ -111,7 +111,7 @@ async function sendManual() {
           class="w-7 shrink-0 rounded px-1 text-center text-[10px] font-semibold"
           :class="
             item.direction === 'TX'
-              ? 'bg-zinc-900 text-white dark:bg-[#232a38] dark:text-zinc-100 dark:ring-1 dark:ring-inset dark:ring-zinc-600/70'
+              ? 'active-chip-badge'
               : item.ok
                 ? 'bg-blue-50 text-blue-700 dark:bg-sky-500/15 dark:text-sky-400'
                 : 'bg-red-50 text-red-700 dark:bg-red-500/20 dark:text-red-400'

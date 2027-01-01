@@ -60,17 +60,17 @@ async function handleDelete(id: string) {
     <div class="collapse-wrap" :class="{ 'is-open': adding }">
       <div class="collapse-inner">
         <div
-          class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-xs dark:border-zinc-700 dark:bg-[#0d0f14]"
+          class="mb-2.5 grid grid-cols-2 gap-1.5 rounded-md border border-line-default bg-surface-inset p-2 text-xs"
         >
           <input
             v-model="form.name"
             placeholder="名称，如 ESP32 3.3V"
-            class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
+            class="ui-text-input h-7 rounded px-2 text-xs"
           />
           <input
             v-model="form.tag"
             placeholder="标签，如 限流/烧机"
-            class="h-7 rounded border border-zinc-300 bg-white px-2 text-xs text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-100 dark:focus:border-zinc-400"
+            class="ui-text-input h-7 rounded px-2 text-xs"
           />
           <div class="flex items-center justify-between gap-1">
             <span class="font-mono-num text-[10px] text-zinc-500">VSET</span>
@@ -137,7 +137,7 @@ async function handleDelete(id: string) {
       <div
         v-for="p in ctrl.presets"
         :key="p.id"
-        class="group flex items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50/60 px-2.5 py-1.5 transition hover:border-zinc-400 hover:bg-white dark:border-zinc-800 dark:bg-[#0d0f14] dark:hover:border-zinc-600 dark:hover:bg-[#14171f]"
+        class="group flex items-center justify-between gap-2 rounded-md border border-line-subtle bg-surface-subtle px-2.5 py-1.5 transition hover:border-line-hover hover:bg-surface-control"
       >
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
@@ -189,7 +189,7 @@ async function handleDelete(id: string) {
           <button
             type="button"
             :disabled="!conn.status.connected || ctrl.busy"
-            class="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 transition enabled:hover:border-zinc-900 enabled:hover:bg-zinc-900 enabled:hover:text-white active:scale-95 disabled:opacity-35 dark:border-zinc-700 dark:bg-[#14171f] dark:text-zinc-300 dark:enabled:hover:border-zinc-400 dark:enabled:hover:bg-[#283040] dark:enabled:hover:text-white"
+            class="inline-flex h-6 shrink-0 items-center justify-center gap-0.5 rounded border border-line-default bg-surface-control px-2 text-[11px] font-medium text-ink-control transition enabled:hover:border-line-strong enabled:hover:bg-surface-primary-btn enabled:hover:text-white active:scale-95 disabled:opacity-35"
             @click="ctrl.applyPreset(p)"
           >
             <Zap class="h-2.5 w-2.5 shrink-0" />

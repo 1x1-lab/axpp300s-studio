@@ -1,4 +1,5 @@
 import uPlot from "uplot";
+import { getThemeColors } from "./chartMath";
 import type { CursorBracket } from "./chartTypes";
 
 /**
@@ -54,11 +55,7 @@ export function resolveCursorBracket(u: uPlot): CursorBracket | null {
  * - Y 坐标沿实际绘制折线段精确线性插值（与曲线像素零错位）；
  * - 叠图模式下两线纵坐标重合（距离 < 4px）时绘制同心双色靶点。
  */
-export function drawCursorDots(
-  u: uPlot,
-  overlay: HTMLCanvasElement | null,
-  darkMode: boolean
-) {
+export function drawCursorDots(u: uPlot, overlay: HTMLCanvasElement | null) {
   if (!overlay) return;
   const mainCan = u.ctx.canvas;
   if (overlay.width !== mainCan.width || overlay.height !== mainCan.height) {
@@ -76,7 +73,8 @@ export function drawCursorDots(
   const xArr = u.data[0];
   const { left: bLeft, top: bTop, width: bWid, height: bHgt } = u.bbox;
 
-  const haloColor = darkMode ? "#111318" : "#ffffff";
+  const theme = getThemeColors();
+  const haloColor = theme.bg;
   const innerR = 2.5 * dpr;
   const outerR = 3.75 * dpr;
 
@@ -124,7 +122,7 @@ export function drawCursorDots(
     }
 
     const strokeStyle = typeof s.stroke === "function" ? s.stroke(u, si) : s.stroke;
-    const color = typeof strokeStyle === "string" ? strokeStyle : "#18181b";
+    const color = typeof strokeStyle === "string" ? strokeStyle : theme.colV;
     ptsToDraw.push({ canX: cursorCanX, canY, color });
   }
 
@@ -181,13 +179,7 @@ export function mountCursorOverlay(u: uPlot): HTMLCanvasElement | null {
   const can = document.createElement("canvas");
   can.width = u.ctx.canvas.width;
   can.height = u.ctx.canvas.height;
-  can.style.position = "absolute";
-  can.style.top = "0";
-  can.style.left = "0";
-  can.style.width = "100%";
-  can.style.height = "100%";
-  can.style.pointerEvents = "none";
-  can.style.zIndex = "2";
+  can.className = "uplot-cursor-overlay";
   wrapEl.appendChild(can);
   return can;
 }

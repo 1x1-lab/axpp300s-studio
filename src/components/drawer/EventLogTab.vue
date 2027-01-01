@@ -38,7 +38,7 @@ const tel = useTelemetryStore();
     </div>
 
     <div
-      class="min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded border border-zinc-200 bg-white p-2 text-xs dark:border-zinc-800 dark:bg-[#111318]"
+      class="min-h-0 flex-1 space-y-1.5 overflow-y-auto rounded border border-line-subtle bg-surface-card p-2 text-xs"
     >
       <div
         v-if="tel.alerts.length === 0"
@@ -55,7 +55,7 @@ const tel = useTelemetryStore();
             ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300'
             : ev.kind === 'entered_cc' || ev.kind === 'safety_timeout' || ev.kind === 'over_temp'
               ? 'border-red-300 bg-red-50/70 text-red-900 dark:border-red-500/35 dark:bg-red-500/10 dark:text-red-300'
-              : 'border-zinc-200 bg-zinc-50 text-zinc-700 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-300'
+              : 'border-line-subtle bg-surface-inset text-ink-control'
         "
       >
         <div class="flex min-w-0 items-center gap-2">

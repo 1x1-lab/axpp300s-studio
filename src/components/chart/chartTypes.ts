@@ -29,7 +29,12 @@ export interface SelectionStats {
   mwh: number;
 }
 
+export type ChartChannelKey = "v" | "i" | ChartAuxChannel;
+
 export interface ChartThemeColors {
+  bg: string;
+  divider: string;
+  axisFont: string;
   axisStroke: string;
   gridStroke: string;
   colV: string;
@@ -54,7 +59,6 @@ export interface OverlayChannelItem {
   axisHint: string;
   active: boolean;
   value: string;
-  dotClass: string;
   toggle: () => void;
 }
 
@@ -63,5 +67,4 @@ export interface AuxChannelItem {
   label: string;
   unit: string;
   value: string;
-  dotClass: string;
 }

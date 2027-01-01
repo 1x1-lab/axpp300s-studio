@@ -56,6 +56,8 @@ const maxI = computed(() =>
   shortStore.safety.ceiling_lock_enabled ? shortStore.safety.max_current_ma / 1000 : 10.1
 );
 
+type NavDotTone = "muted" | "ok" | "warn" | "danger";
+
 const navItems = computed(() => [
   {
     id: "safety" as SettingsSection,
@@ -63,11 +65,10 @@ const navItems = computed(() => [
     subtitle: shortStore.safety.ceiling_lock_enabled
       ? `上限锁 ≤${maxV.value.toFixed(2)}V / ≤${maxI.value.toFixed(1)}A`
       : "未锁定 · 全量程",
-    dot: safetySectionDirty.value
-      ? "bg-amber-500 animate-pulse"
-      : shortStore.safety.ceiling_lock_enabled
-        ? "bg-amber-500"
-        : "bg-zinc-300 dark:bg-zinc-700",
+    dotTone: (safetySectionDirty.value || shortStore.safety.ceiling_lock_enabled
+      ? "warn"
+      : "muted") as NavDotTone,
+    dotPulse: safetySectionDirty.value,
     dirty: safetySectionDirty.value,
   },
   {
@@ -78,34 +79,38 @@ const navItems = computed(() => [
       : mcp.status.last_error
         ? "端口绑定异常"
         : "已关闭",
-    dot: mcp.status.running
+    dotTone: (mcp.status.running
       ? mcp.status.allow_control
-        ? "bg-emerald-500"
-        : "bg-amber-500"
+        ? "ok"
+        : "warn"
       : mcp.status.last_error
-        ? "bg-red-500"
-        : "bg-zinc-300 dark:bg-zinc-700",
+        ? "danger"
+        : "muted") as NavDotTone,
+    dotPulse: false,
     dirty: false,
   },
   {
     id: "general" as SettingsSection,
     title: "外观与常规",
     subtitle: `${themeStore.mode === "system" ? "跟随系统" : themeStore.mode === "dark" ? "深色" : "浅色"} · ${conn.status.poll_hz}Hz · ${tel.muted ? "静音" : "提示音"}`,
-    dot: "bg-zinc-300 dark:bg-zinc-700",
+    dotTone: "muted" as NavDotTone,
+    dotPulse: false,
     dirty: false,
   },
   {
     id: "sim" as SettingsSection,
     title: "模拟电源演练",
     subtitle: conn.status.is_mock ? "仿真电源在线" : "离线未启用",
-    dot: conn.status.is_mock ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-700",
+    dotTone: (conn.status.is_mock ? "ok" : "muted") as NavDotTone,
+    dotPulse: false,
     dirty: false,
   },
   {
     id: "about" as SettingsSection,
     title: "关于",
     subtitle: `v${appVersion.value}`,
-    dot: "bg-zinc-300 dark:bg-zinc-700",
+    dotTone: "muted" as NavDotTone,
+    dotPulse: false,
     dirty: false,
   },
 ]);
@@ -126,7 +131,7 @@ const {
   <div class="flex h-full min-h-0 gap-3 overflow-hidden">
     <!-- 左侧固定分组导航栏 -->
     <aside
-      class="flex w-[196px] shrink-0 flex-col justify-between rounded-lg border border-zinc-200 bg-white p-2.5 xl:w-[216px] dark:border-zinc-800/90 dark:bg-[#111318]"
+      class="flex w-[196px] shrink-0 flex-col justify-between rounded-lg border border-line-subtle bg-surface-card p-2.5 xl:w-[216px]"
     >
       <div class="space-y-1">
         <div class="px-2 pt-1 pb-2">
@@ -143,7 +148,8 @@ const {
           <div
             v-if="sidebarPillVisible"
             aria-hidden="true"
-            class="pointer-events-none absolute inset-x-0 top-0 rounded-md border border-zinc-900 bg-zinc-900 dark:border-zinc-500/80 dark:bg-[#1e2533] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+            data-variant="sidebar"
+            class="slide-pill pointer-events-none absolute inset-x-0 top-0 rounded-md"
             :class="
               sidebarPillAnimated
                 ? 'transition-[transform,height] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)]'
@@ -174,7 +180,11 @@ const {
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
                 <span class="truncate text-xs font-semibold">{{ item.title }}</span>
-                <span class="h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full" :class="item.dot" />
+                <span
+                  class="status-dot h-1.5 w-1.5 shrink-0 !translate-y-0 rounded-full"
+                  :data-tone="item.dotTone"
+                  :data-pulse="item.dotPulse || undefined"
+                />
               </div>
               <div
                 class="mt-0.5 truncate font-mono-num text-[10px]"
@@ -193,7 +203,7 @@ const {
 
       <!-- 底部设备连接状态摘要 -->
       <div
-        class="rounded-md border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 text-[11px] dark:border-zinc-800 dark:bg-[#0d0f14]"
+        class="rounded-md border border-line-subtle bg-surface-subtle px-2.5 py-2 text-[11px]"
       >
         <div class="flex items-center justify-between text-[10px] text-zinc-400">
           <span class="font-mono-num tracking-wider uppercase">DEVICE LINK</span>

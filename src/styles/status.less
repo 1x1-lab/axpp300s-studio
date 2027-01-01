@@ -1,0 +1,298 @@
+// ==================== 共享语义状态与业务皮肤层 ====================
+// 集中管理遥测通道点、设备状态灯、短路诊断、告警卡片、抽屉页签及仿真/试听语义色。
+
+@keyframes status-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@layer components {
+  // -------------------- 图表通道圆点（直接读取 --chart-* 变量） --------------------
+  .channel-dot {
+    background-color: var(--chart-dot-inactive);
+
+    &[data-channel="v"] {
+      background-color: var(--chart-v);
+    }
+
+    &[data-channel="i"] {
+      background-color: var(--chart-i);
+    }
+
+    &[data-channel="r"] {
+      background-color: var(--chart-r);
+    }
+
+    &[data-channel="p"] {
+      background-color: var(--chart-p);
+    }
+
+    &[data-channel="t"] {
+      background-color: var(--chart-t);
+    }
+  }
+
+  // -------------------- 通用状态指示圆点 --------------------
+  .status-dot {
+    background-color: var(--tone-muted-dot);
+
+    &[data-tone="ok"] {
+      background-color: var(--tone-ok-dot);
+    }
+
+    &[data-tone="warn"] {
+      background-color: var(--tone-warn-dot);
+    }
+
+    &[data-tone="danger"] {
+      background-color: var(--tone-danger-dot);
+    }
+
+    &[data-tone="info"] {
+      background-color: var(--tone-info-icon);
+    }
+
+    &[data-pulse="true"] {
+      animation: status-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  }
+
+  // -------------------- 短路诊断色与卡片（TelemetryReadout / MiniHudView 共享） --------------------
+  .diag-text {
+    color: var(--tone-muted-text);
+
+    &[data-level="dead_short"] {
+      color: var(--tone-danger);
+    }
+
+    &[data-level="partial_short"] {
+      color: var(--tone-warn);
+    }
+
+    &[data-level="normal"],
+    &[data-level="open"] {
+      color: var(--tone-ok);
+    }
+  }
+
+  .diag-card {
+    border-color: var(--border-subtle);
+    background-color: var(--surface-card);
+
+    &[data-level="dead_short"] {
+      border-color: var(--tone-danger-border);
+    }
+
+    &[data-level="partial_short"] {
+      border-color: var(--tone-warn-border);
+    }
+
+    &[data-cleared="true"] {
+      border-color: var(--tone-ok-card-border);
+      box-shadow: 0 0 0 1px var(--tone-ok-card-ring);
+    }
+  }
+
+  // -------------------- 顶部导航状态徽章（MainNavBar） --------------------
+  .nav-status-badge {
+    border-color: var(--tone-offline-border);
+    background-color: var(--tone-offline-bg);
+    color: var(--tone-offline-text);
+
+    .nav-status-dot {
+      background-color: var(--tone-offline-dot);
+    }
+
+    &[data-state="standby"] {
+      border-color: var(--tone-standby-border);
+      background-color: var(--tone-standby-bg);
+      color: var(--tone-standby-text);
+
+      .nav-status-dot {
+        background-color: var(--tone-standby-dot);
+      }
+    }
+
+    &[data-state="cc"] {
+      border-color: var(--tone-danger-border);
+      background-color: var(--tone-danger-bg);
+      color: var(--tone-danger-strong);
+
+      .nav-status-dot {
+        background-color: var(--tone-danger-dot);
+        animation: status-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+    }
+
+    &[data-state="cv"] {
+      border-color: var(--tone-ok-border);
+      background-color: var(--tone-ok-bg);
+      color: var(--tone-ok-strong);
+
+      .nav-status-dot {
+        background-color: var(--tone-ok-dot);
+      }
+    }
+  }
+
+  // -------------------- 底部抽屉页签按钮（HexMonitorDrawer） --------------------
+  .drawer-tab-btn {
+    color: var(--text-muted);
+
+    &:hover {
+      background-color: var(--surface-ghost-hover);
+      color: var(--text-primary);
+    }
+
+    &[data-active="true"] {
+      background-color: var(--btn-active-bg);
+      color: var(--btn-active-text);
+      box-shadow: var(--btn-active-ring);
+    }
+  }
+
+  // -------------------- 语义强调色 & 悬浮交互色（仿真场景 / 音频试听复用） --------------------
+  .tone-accent {
+    &[data-tone="danger"] {
+      color: var(--tone-danger);
+    }
+
+    &[data-tone="warn"] {
+      color: var(--tone-warn);
+    }
+
+    &[data-tone="info"] {
+      color: var(--tone-info);
+    }
+
+    &[data-tone="ok"] {
+      color: var(--tone-ok);
+    }
+  }
+
+  .tone-icon {
+    &[data-tone="info"] {
+      color: var(--tone-info-icon);
+    }
+
+    &[data-tone="warn"] {
+      color: var(--tone-warn-dot);
+    }
+
+    &[data-tone="ok"] {
+      color: var(--tone-ok-dot);
+    }
+
+    &[data-tone="danger"] {
+      color: var(--tone-danger-dot);
+    }
+  }
+
+  .tone-hover-card {
+    &[data-tone="danger"]:enabled:hover {
+      border-color: var(--tone-danger);
+    }
+
+    &[data-tone="warn"]:enabled:hover {
+      border-color: var(--tone-warn);
+    }
+
+    &[data-tone="info"]:enabled:hover {
+      border-color: var(--tone-info-hover-border);
+    }
+
+    &[data-tone="ok"]:enabled:hover {
+      border-color: var(--tone-ok);
+    }
+  }
+
+  .tone-hover-btn {
+    &[data-tone="neutral"]:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    &[data-tone="danger"]:hover {
+      border-color: var(--tone-danger);
+      color: var(--tone-danger);
+    }
+
+    &[data-tone="warn"]:hover {
+      border-color: var(--tone-warn);
+      color: var(--tone-warn);
+    }
+
+    &[data-tone="ok"]:hover {
+      border-color: var(--tone-ok);
+      color: var(--tone-ok-strong);
+    }
+  }
+
+  .dark .tone-hover-btn {
+    &[data-tone="danger"]:hover,
+    &[data-tone="warn"]:hover,
+    &[data-tone="ok"]:hover {
+      background-color: #171b24;
+    }
+  }
+}
+
+// -------------------- vue-sonner 通知皮肤（置顶覆写第三方 unlayered style.css，联动 tokens.less 变量） --------------------
+[data-sonner-toaster].app-sonner {
+  font-family: @font-sans-ui;
+
+  --normal-bg: var(--surface-card-overlay);
+  --normal-border: var(--border-default);
+  --normal-text: var(--text-primary);
+  --border-radius: 0.5rem;
+
+  [data-sonner-toast][data-styled="true"] {
+    padding: 10px 14px;
+    font-size: 12px;
+    line-height: 1.45;
+    gap: 8px;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-floating);
+
+    &[data-type="success"] {
+      border-color: var(--tone-ok-border);
+    }
+
+    &[data-type="warning"] {
+      border-color: var(--tone-warn-alert-border);
+    }
+
+    &[data-type="error"] {
+      border-color: var(--tone-danger-alert-border);
+    }
+
+    [data-title] {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    [data-description] {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    [data-icon] {
+      align-self: flex-start;
+      margin-top: 1px;
+    }
+
+    [data-close-button] {
+      border-color: var(--border-subtle);
+      background-color: var(--surface-control);
+      color: var(--text-muted);
+
+      &:hover {
+        border-color: var(--border-hover);
+        background-color: var(--surface-control-hover);
+        color: var(--text-primary);
+      }
+    }
+  }
+}
